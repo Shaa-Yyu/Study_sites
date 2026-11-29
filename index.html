@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从第一行 Java 到独立交付，基于四份课程材料的学习路线、代码练习与项目验收。">
+  <meta name="theme-color" content="#111a2d">
+  <title>Java 实战路线</title>
+  <style>
+:root{--ink:#142139;--muted:#536177;--navy:#111a2d;--edge:#dce3eb;--paper:#f7f9fc;--white:#fff;--lime:#d8fb67;--blue:#2e52a3;--green:#17623e;--radius:18px;--mono:Consolas,"Cascadia Code",monospace;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding-top:86px}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 "Segoe UI","Microsoft YaHei UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:inherit;text-underline-offset:.25em}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default}button,a,input,summary{touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #617de3;outline-offset:3px}h1,h2,h3,h4,p,pre{margin:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}code{font-family:var(--mono)}[hidden]{display:none!important}
+.wrap{width:min(1200px,calc(100% - 72px));margin-inline:auto}.skip{position:absolute;z-index:4;top:-5rem;background:white;padding:.7rem 1rem}.skip:focus{top:1rem}.topbar{position:sticky;top:0;z-index:3;background:#111a2d;color:#f5f7fc;border-bottom:1px solid #2a3751}.top-inner,.footer-inner{min-height:66px;display:flex;justify-content:space-between;align-items:center;gap:24px}.brand{display:inline-flex;align-items:center;gap:.7rem;text-decoration:none;font-weight:750;white-space:nowrap}.mark{display:grid;place-items:center;width:37px;height:37px;border-radius:10px;background:var(--lime);color:#192818;font:700 1rem var(--mono)}nav{display:flex;gap:34px}nav a,.top-progress,.footer-inner a{font-size:.9rem;text-decoration:none}nav a{color:#d2dbea}nav a:hover,.footer-inner a:hover{text-decoration:underline}.top-progress{color:#e2ebf8;border:1px solid #41516c;border-radius:30px;padding:.38rem .78rem;white-space:nowrap}.progress-dot{display:inline-block;width:7px;height:7px;border-radius:100%;background:var(--lime);margin-right:.5rem}
+.hero{background-color:var(--navy);color:#f4f7fd;background-image:radial-gradient(ellipse at 86% 8%,#233350 0%,transparent 62%),linear-gradient(90deg,#ffffff06 1px,transparent 1px),linear-gradient(#ffffff06 1px,transparent 1px);background-size:auto,44px 44px,44px 44px}.hero-inner{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:55px;padding-block:67px 70px}.eyebrow{color:#c7d2e8;font-size:.875rem;letter-spacing:.13em;font-weight:700;margin-bottom:16px}.eyebrow span{display:inline-block;vertical-align:middle;width:24px;height:2px;margin-right:.45rem;background:var(--lime)}h1{font-size:clamp(2.35rem,4.35vw,4.1rem);letter-spacing:-.045em;line-height:1.17;font-weight:850}h1 em{font-style:normal;color:var(--lime)}.hero-copy>p:nth-of-type(2){color:#c2cce0;font-size:1.06rem;max-width:33rem;margin-top:22px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.button{display:inline-flex;align-items:center;justify-content:center;min-height:43px;border-radius:9px;border:1px solid transparent;text-decoration:none;font-size:.92rem;font-weight:700;padding:.62rem 1rem;line-height:1.35;background:#e9eff9;color:#183063}.button:hover{background:#dce7f8}.lime{background:var(--lime);color:#1c2e16}.lime:hover{background:#ebffa0}.outline{background:transparent;color:#f2f6ff;border-color:#556582}.outline:hover{background:#25344d}.dark-button{background:#233959;color:#fff}.dark-button:hover{background:#334f79}
+.lab{min-width:0;background:#101726;border:1px solid #41516d;border-radius:var(--radius);box-shadow:0 16px 40px #070c1866;overflow:hidden}.lab-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;background:#19263c;border-bottom:1px solid #36445d}.lab-head h2{font:600 .92rem var(--mono);color:#f1f5ff}.lab-head>span{font-size:.78rem;color:#bac8e0}.window-lights{display:flex;gap:5px}.window-lights i{display:block;width:7px;height:7px;border-radius:100%;background:#6a7d9e}.window-lights i:first-child{background:#d8fb67}.hero-code{padding:17px 20px;font:1rem/1.8 var(--mono);color:#e4eafd}.kw{color:#c9afff}.fn{color:#9bdcff}.hero-code b{color:var(--lime);font-weight:600}.lab-controls{padding:0 18px 15px;display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}.lab-controls label{display:grid;gap:3px;color:#c4d2e9;font-size:.79rem;min-width:0}.lab-controls input{width:100%;height:40px;border:1px solid #435778;background:#18243a;color:#eef3ff;padding:6px 8px;border-radius:7px;font-family:var(--mono)}.lab-controls .button{min-height:40px;padding-inline:.8rem;white-space:nowrap}.lab-result{display:flex;gap:14px;align-items:center;min-height:47px;border-top:1px solid #34435c;padding:8px 20px;font-size:.82rem;color:#bccae1}.lab-result output{color:var(--lime);font:700 1.18rem var(--mono)}
+.summary-bar{border-bottom:1px solid var(--edge);background:#fff}.summary-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:20px}.summary-inner p,.summary-inner a{font-size:.88rem;color:var(--muted)}.progress-block{width:min(100%,380px)}.progress-block>div{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}.progress-block strong{font-size:.91rem}.progress-block span{font:600 .85rem var(--mono);color:var(--muted)}progress{appearance:none;display:block;width:100%;height:7px;margin-top:8px;border:0;border-radius:20px;background:#e6ebf3;overflow:hidden}progress::-webkit-progress-bar{background:#e6ebf3}progress::-webkit-progress-value{background:#5274ce}progress::-moz-progress-bar{background:#5274ce}
+.section{padding-block:54px 60px}.section-intro{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:22px}.kicker{font-size:.82rem;color:#3d59a1;font-weight:780;letter-spacing:.105em;margin-bottom:6px}.section-intro h2{font-size:clamp(1.75rem,3.35vw,2.7rem);line-height:1.2;letter-spacing:-.04em}.section-intro>p{max-width:27rem;color:var(--muted)}.stage-grid,.project-grid{display:grid;gap:13px}.stage-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.stage,.project-card{text-align:left;display:grid;align-content:start;gap:8px;padding:15px 16px 16px;border:1px solid var(--edge);border-radius:14px;background:white;color:var(--ink);min-width:0}.stage:hover,.project-card:hover{border-color:#7287bd}.stage[aria-pressed="true"],.project-card[aria-pressed="true"]{background:#ebf0ff;border-color:#8299d9;box-shadow:inset 0 3px 0 #5671c2}.stage-meta{display:flex;align-items:center;justify-content:space-between;gap:4px;color:#405c9e;font:700 .86rem var(--mono)}.stage-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#e5eefe;color:#2b4c9d}.stage b,.project-card b{font-size:1.1rem;line-height:1.35}.stage small,.project-card small{font-size:.86rem;color:var(--muted)}
+.study{display:grid;grid-template-columns:270px minmax(0,1fr);border:1px solid var(--edge);border-radius:var(--radius);background:#fff;margin-top:20px;min-height:460px}.course-side{background:#edf2f8;border-right:1px solid var(--edge);border-radius:var(--radius) 0 0 var(--radius);padding:18px 12px}.course-title{padding-inline:5px;display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px}.course-title h3{font-size:1rem}.course-title span{font:.83rem var(--mono);color:#475b7a;white-space:nowrap}.search{display:grid;gap:4px;font-size:.82rem;color:#42536f}.search input{padding:.55rem .65rem;width:100%;background:#fff;border:1px solid #bfcbdc;border-radius:8px;color:var(--ink)}.lesson-list{display:grid;gap:5px;margin-top:12px}.lesson-link{display:grid;grid-template-columns:1.5rem 1fr auto;align-items:center;gap:7px;text-align:left;background:transparent;border:1px solid transparent;border-radius:8px;color:#23334e;padding:7px;min-height:42px;font-size:.91rem}.lesson-link[aria-current="true"]{background:#fff;border-color:#b3c4e7;color:#253e97;font-weight:700}.lesson-link:hover{background:#fff}.lesson-number{font:650 .8rem var(--mono);color:#4b628c}.done{color:var(--green);font-weight:750}.empty{padding:.65rem;font-size:.9rem;color:var(--muted)}.lesson{padding:23px clamp(16px,3vw,36px) 27px;min-width:0}.lesson h3,.project-detail h3{font-size:clamp(1.4rem,2.6vw,2rem);line-height:1.3;margin:.45rem 0}.lesson-meta{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:.85rem}.pill{border-radius:6px;padding:.15rem .52rem;white-space:nowrap;font-size:.81rem;font-weight:720;display:inline-block}.covered{background:#e3f5e9;color:#1a633e}.deepen{background:#fff0d3;color:#805317}.new{background:#e7edff;color:#354d9b}.later{background:#edf0f4;color:#4f5c71}.lesson p{margin:.52rem 0}.lesson-details{font-size:.9rem;color:var(--muted)}.code-panel{margin:.85rem 0;border:1px solid #304056;border-radius:11px;background:#111b2d;color:#e8effc;overflow:hidden}.code-caption{background:#1d2c44;display:flex;justify-content:space-between;align-items:center;gap:.65rem;padding:6px 12px;font:.83rem var(--mono)}.copy{border:1px solid #647897;background:none;color:white;border-radius:6px;padding:.28rem .56rem;font:500 .82rem/1.35 "Microsoft YaHei UI",sans-serif}.copy:hover{background:#384f74}.code-panel pre{padding:13px;font:.91rem/1.65 var(--mono)}.practice{background:#f0f4fe;border-left:3px solid #718bd4;padding:11px 14px;border-radius:4px 9px 9px 4px}.practice p{margin:.23rem 0}.quiz{border:0;padding:0;margin:16px 0 10px;min-width:0}.quiz legend{padding:0;font-weight:740;margin-bottom:6px}.answers{display:flex;flex-wrap:wrap;gap:7px}.answer{background:white;border:1px solid #c0cbde;border-radius:8px;color:var(--ink);padding:7px 10px;text-align:left;font-size:.89rem}.answer:hover{border-color:#516bac}.answer.correct{background:#e3f5e9;border-color:#7eb391;color:#155b38}.answer.incorrect{background:#fff0ef;border-color:#d88e85;color:#922d25}.quiz-feedback{min-height:1.65em;font-size:.9rem;color:#41536e}.lesson-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--edge);padding-top:12px;margin-top:12px}.lesson-actions .push{margin-left:auto}
+.gap-section{background:#eff3fa;border-block:1px solid var(--edge)}.gap-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.gap-filters button{padding:.35rem .75rem;border-radius:8px;border:1px solid #bdc9db;background:#fff;color:#43536d;font-size:.89rem}.gap-filters button[aria-pressed="true"]{background:#263b60;color:#fff;border-color:#263b60}.gap-table,.sources{overflow:hidden;border:1px solid var(--edge);border-radius:13px;background:white}.gap-row{border-bottom:1px solid var(--edge)}.gap-row:last-child{border-bottom:0}.gap-row summary,.gap-label{display:grid;grid-template-columns:1.2fr .55fr 1.35fr auto;align-items:center;gap:13px;padding:11px 16px;list-style:none}.gap-row summary::-webkit-details-marker{display:none}.gap-row summary{cursor:pointer}.gap-row summary:hover{background:#f3f6fb}.gap-label{background:#e4ebf8;font-size:.86rem;font-weight:750;color:#354965}.gap-row .next-step{font-size:.9rem;color:var(--muted)}.gap-row .indicator{width:1.2em;text-align:center;color:#4a5d81}.gap-row .indicator::after{content:'+'}.gap-row[open] .indicator::after{content:'−'}.gap-extra{padding:0 16px 13px;color:#43536c;font-size:.93rem}.gap-extra p{margin-bottom:.4rem}.gap-extra a,.sources a{color:#294d98}.sources{margin-top:14px;padding:10px 16px}.sources summary{cursor:pointer;font-weight:750}.sources ul{margin:.55rem 0 .35rem;padding-left:1.25rem}.sources h3{font-size:1rem;margin-top:.8rem}.sources li{margin:.3rem 0}
+.project-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.project-card span,.project-overline{font-size:.83rem;color:#42609a;font-weight:720}.project-detail{margin-top:16px;padding:clamp(16px,3vw,29px);border-radius:var(--radius);border:1px solid var(--edge);background:white}.project-detail>p{margin:.42rem 0;color:#45546b}.project-columns{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:17px 0}.project-columns>div{border-radius:11px;background:#f0f4fa;padding:13px 15px}.project-columns ol{margin:.55rem 0;padding-left:1.4rem}.project-columns li{margin:.4rem 0}.checklist{display:grid;gap:6px;margin:.6rem 0}.checklist label{display:flex;gap:9px;align-items:baseline}.checklist input{accent-color:#385bb8;min-width:17px;min-height:17px}.project-detail .button{margin-top:7px}.project-note{border-top:1px solid var(--edge);padding-top:.72rem}.footer-inner{min-height:92px;color:#c5d0e2;font-size:.88rem}.footer-inner .brand{color:#fff}footer{background:#121d30}.noscript{padding:12px}
+@media(max-width:900px){.wrap{width:calc(100% - 40px)}.hero-inner{gap:26px}.hero-code{font-size:.9rem}.section-intro>p{max-width:20rem}.study{grid-template-columns:216px minmax(0,1fr)}nav{gap:15px}}
+@media(max-width:690px){html{scroll-padding-top:100px}.wrap{width:calc(100% - 30px)}.top-inner{min-height:auto;gap:8px;padding-block:8px;flex-wrap:wrap}.top-inner nav{order:3;width:100%;justify-content:space-between;border-top:1px solid #36435b;padding-top:5px}.hero-inner{grid-template-columns:1fr;padding-block:36px 32px}.hero-copy>p:nth-of-type(2){font-size:1rem;margin-top:16px}.hero-actions{margin-top:19px}.summary-inner{flex-wrap:wrap;gap:8px 16px}.progress-block{width:100%}.section{padding-block:38px}.section-intro{display:grid;gap:7px}.section-intro>p{max-width:none}.stage-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stage{padding:10px}.study{grid-template-columns:1fr}.course-side{border-right:0;border-bottom:1px solid var(--edge);border-radius:var(--radius) var(--radius) 0 0}.lesson-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:210px;overflow:auto}.lesson-link{font-size:.86rem;gap:3px}.gap-label,.gap-row summary{grid-template-columns:1fr auto auto;gap:8px;padding-inline:10px}.gap-label span:nth-child(3),.gap-row .next-step{display:none}.gap-extra{padding-inline:10px}.project-grid{grid-template-columns:1fr;gap:7px}.project-card{gap:4px}.project-columns{grid-template-columns:1fr}.footer-inner{flex-wrap:wrap;gap:8px 16px;padding-block:14px}.footer-inner>span:nth-child(2){order:3}}
+@media(max-width:340px){.lab-controls{grid-template-columns:1fr 1fr}.lab-controls button{grid-column:span 2}.lesson-list{grid-template-columns:1fr}}
+.api-demo{border:1px solid var(--edge);border-radius:11px;margin:0 0 14px;padding:12px;background:#f4f7fd}.api-demo form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}.api-demo select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' stroke='%23395176' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") right 9px center/12px 8px no-repeat;border:1px solid #becbe0;border-radius:8px;padding:8px 28px 8px 8px;font:inherit;color:var(--ink);max-width:100%}.api-results{display:grid;grid-template-columns:1fr 1fr;gap:8px}.api-results>div{min-width:0;background:white;border:1px solid var(--edge);padding:8px;border-radius:8px}.api-results strong{font-size:.85rem}.api-results pre{font:.84rem/1.55 var(--mono)}
+@media(max-width:420px){.api-results{grid-template-columns:1fr}}
+
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <header class="topbar" id="top">
+    <div class="wrap top-inner">
+      <a href="#top" class="brand"><span class="mark" aria-hidden="true">{J}</span> Java 实战路线</a>
+      <nav aria-label="主导航"><a href="#roadmap">学习路线</a><a href="#gaps">材料缺口</a><a href="#projects">项目实战</a></nav>
+      <a class="top-progress" href="#study"><span class="progress-dot" aria-hidden="true"></span><span id="nav-progress">学习进度</span></a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span> JAVA · 从零基础到独立开发</p>
+          <h1 id="hero-title">写下第一行 Java，<br><em>做出自己的项目。</em></h1>
+          <p>把四次课程材料串成一条实战路线。从会写语法，到能保存数据、写测试、连接数据库，最后独立交付一个 Web 应用。</p>
+          <div class="hero-actions"><a class="button lime" id="continue" href="#study">从第一课开始</a><a class="button outline" href="#gaps">查看还缺哪些知识</a></div>
+        </div>
+        <section class="lab" aria-labelledby="lab-title">
+          <div class="lab-head"><div class="window-lights" aria-hidden="true"><i></i><i></i><i></i></div><h2 id="lab-title">Stock.java</h2><span>输出模拟</span></div>
+          <pre class="hero-code"><code><span class="kw">int</span> price = <b id="code-price">25</b>;
+<span class="kw">int</span> quantity = <b id="code-qty">4</b>;
+<span class="kw">int</span> total = price * quantity;
+System.out.<span class="fn">println</span>(total);</code></pre>
+          <form id="lab-form" class="lab-controls">
+            <label>单价（元）<input id="price" type="number" min="0" max="9999" value="25" required></label>
+            <label>数量<input id="qty" type="number" min="0" max="999" value="4" required></label>
+            <button type="submit" class="button lime">看输出</button>
+          </form>
+          <div class="lab-result"><span>控制台</span><output id="lab-out" form="lab-form" aria-live="polite">100</output></div>
+        </section>
+      </div>
+    </section>
+    <div class="summary-bar">
+      <div class="wrap summary-inner"><div class="progress-block"><div><strong>你的课程进度</strong><span id="progress-text"></span></div><progress id="progress" value="0" max="17" aria-label="已完成课程"></progress></div><p id="storage-note">学习进度保存在当前浏览器</p><a href="#projects" class="summary-project">查看三个实战项目</a></div>
+    </div>
+    <section id="roadmap" class="wrap section" aria-labelledby="route-title">
+      <div class="section-intro"><div><p class="kicker">01 / 学习路线</p><h2 id="route-title">按项目能力进阶</h2></div><p>先理解代码，再亲手跑通。每节都给出随堂题、动手任务和验收条件。</p></div>
+      <div class="stage-grid" id="stages"></div>
+      <div id="study" class="study" aria-label="课程学习区">
+        <aside class="course-side" aria-label="课程目录"><div class="course-title"><h3 id="stage-title">课程目录</h3><span id="stage-progress"></span></div><label class="search"><span>搜索全部课程</span><input type="search" id="lesson-search" placeholder="如：SQL、文件、测试" autocomplete="off"></label><div id="lesson-list" class="lesson-list"></div></aside>
+        <article class="lesson" id="lesson" aria-labelledby="lesson-title"></article>
+      </div>
+    </section>
+    <section id="gaps" class="gap-section" aria-labelledby="gap-title">
+      <div class="wrap section"><div class="section-intro"><div><p class="kicker">02 / 材料对照</p><h2 id="gap-title">还缺哪些知识？</h2></div><p>对照第二至第五次材料的讲义和教材节选。以完成一个库存 Web 项目所需的能力为准。</p></div>
+      <div class="gap-filters" id="gap-filters" aria-label="筛选材料覆盖情况"></div>
+      <div class="gap-table" id="gap-table"></div>
+      <details class="sources" id="sources"><summary>核对原材料与官方文档</summary><div id="source-list"></div></details>
+      </div>
+    </section>
+    <section id="projects" class="wrap section" aria-labelledby="project-title"><div class="section-intro"><div><p class="kicker">03 / 项目实战</p><h2 id="project-title">把库存系统做出来</h2></div><p>沿用商品、价格和库存场景。每个版本新增一项能力，完成后按清单验收。</p></div><div class="project-grid" id="project-grid"></div><article class="project-detail" id="project-detail"></article></section>
+  </main>
+  <footer><div class="wrap footer-inner"><span class="brand"><span class="mark" aria-hidden="true">{J}</span> Java 实战路线</span><span>网页练习可离线使用 · Java 实操在装有 JDK 的电脑上运行</span><a href="#top">回到顶部</a></div></footer>
+  <noscript><p class="wrap noscript">请在浏览器中启用 JavaScript，以打开课程、随堂测验和学习进度。</p></noscript>
+  <script>
+const statusLabels = {covered:'已覆盖', deepen:'需深化', new:'需补齐', later:'可后学'};
+const stages = [
+  {title:'Java 基础', icon:'>_', goal:'编写并运行自己的程序', ids:['setup','syntax','arrays','objects']},
+  {title:'核心库与建模', icon:'{ }', goal:'从零散代码到可维护模块', ids:['collections','types','contracts','files','streams']},
+  {title:'项目开发', icon:'[ ]', goal:'构建、测试并接通数据库', ids:['tools','testing','sql','http','spring','frontend']},
+  {title:'独立交付', icon:'✓', goal:'让别人也能运行你的作品', ids:['release','solo']}
+];
+const lessons = {
+  setup: {title:'安装 JDK，运行 Hello Java', status:'new', source:'补齐本机开发与排错流程', label:'Hello.java · 完整程序',
+    explain:['JDK 提供编译器 javac 和运行命令 java。本路线示例统一用 JDK 21。安装完成后重新打开 PowerShell，分别执行 java -version 和 javac -version，确认两个命令均可调用，并显示同一主版本。','将下面的代码以 UTF-8 保存为 Hello.java。public class 的类名须与文件名一致。在该文件所在目录执行 javac -encoding UTF-8 Hello.java，再执行 java Hello。终端能跑通后，再用 IntelliJ IDEA 打开该目录，选择已经安装的 JDK，运行 main。'],
+    code:`public class Hello {
+    public static void main(String[] args) {
+        System.out.println("你好，Java！");
+    }
+}`,
+    task:'改写输出为你的名字，再编译运行一次。', pass:'终端打印新文本。能指出源文件 Hello.java 和编译产物 Hello.class。', q:'哪个命令把 .java 编译成 .class？', a:['java Hello','javac Hello.java','git status'], correct:1, why:'javac 是编译器。java Hello 从类路径加载 Hello 并调用 main。', link:['Dev.java 入门指南','https://dev.java/learn/']},
+  syntax: {title:'变量、分支、循环与输入', status:'covered', source:'第二次完整版 PDF 第 2–43 页 · 教材 §3.7', label:'Java · 片段（放入 main）',
+    explain:['变量既有名字也有类型。用 int 表示整数库存，用 boolean 表达判断。价格可以先用整分存储。两个 int 相除会截断小数，计算平均值时可在相除之前把一侧转成 double。','if 处理规则，for 适合已知次数的重复操作，while 适合直到条件改变的循环。命令行输入可用 Scanner 读取整行，再用 Integer.parseInt 并处理无效文本。'],
+    code:`int stock = 5;
+int wanted = 2;
+if (wanted > 0 && wanted <= stock) {
+    stock -= wanted;
+    System.out.println("剩余 " + stock);
+} else {
+    System.out.println("数量无效或库存不足");
+}`,
+    task:'用 Scanner 读取 wanted，分别输入 0、5、6 和 abc。', pass:'5 成功扣到 0，其余输入提示失败。无效输入后原库存仍为 5。', q:'int x = 5 / 2; 此时 x 是多少？', a:['2.5','3','2'], correct:2, why:'整数除法舍弃小数部分。若要 2.5，可以用 5.0 / 2。'},
+  arrays: {title:'数组与方法：把规则写一次', status:'covered', source:'第三次 main.pdf 第 2–16 页 · 教材 §3.10', label:'Java · 类内静态方法',
+    explain:['数组适合长度固定的一组值。第一个元素的索引是 0，最后一个是 length - 1。for-each 可以直接读取元素，适合求和等无需索引的场景。','一个方法包含参数、返回值和方法体。把计算从输入输出中分离，调用方就能用不同数据复用计算，也能单独测试计算结果。'],
+    code:`static int total(int[] quantities) {
+    int sum = 0;
+    for (int quantity : quantities) {
+        sum += quantity;
+    }
+    return sum;
+}`,
+    task:'在 main 里打印 total(new int[]{2, 4, 3})，再传入空数组。', pass:'分别输出 9 和 0。能解释每次调用为什么从 sum = 0 重新开始。', q:'长度为 3 的数组最后一个索引是什么？', a:['3','2','1'], correct:1, why:'数组从索引 0 开始，最后一个索引为 length - 1。'},
+  objects: {title:'把商品写成类：构造与封装', status:'covered', source:'第三次 main.pdf 第 17–37 页 · 教材第 4 章节选', label:'Product.java · 完整类',
+    explain:['类定义数据和可执行的操作，对象是由类创建的实例。构造方法建立初始状态。实例字段属于各自对象，static 字段在该类的实例之间共享。','使用 private 保护数量，通过有业务含义的方法改变库存。把校验放在更新动作之前，失败时对象原值依然有效。'],
+    code:`public class Product {
+    private int stock;
+
+    public Product(int stock) {
+        if (stock < 0) throw new IllegalArgumentException("库存不能为负");
+        this.stock = stock;
+    }
+
+    public int stock() { return stock; }
+
+    public void take(int count) {
+        if (count <= 0 || count > stock) {
+            throw new IllegalArgumentException("无效的出库数量");
+        }
+        stock -= count;
+    }
+}`,
+    task:'创建两个 Product，分别初始化为 5 和 8，给第一个出库 2。再给第一个出库 4。', pass:'第一个变为 3，第二个仍为 8。出库 4 抛异常后，第一个仍为 3。', q:'让外部调用者遵守出库规则，应暴露什么？', a:['public int stock','public void take(int count)','任意赋值的 setStock'], correct:1, why:'take 表达业务操作，调用时由类统一检查数量。'},
+  collections: {title:'用 List 和 Map 管理多件商品', status:'covered', source:'第四次 main.pdf 第 2–33 页 · 教材 §5.3、§9.1.1、§9.2、§9.4.1–9.4.3', label:'Java · 片段（import java.util.*）',
+    explain:['List 保持元素的顺序，用索引访问。Map 保存键和值，用唯一键查找。库存系统可以用 Map<String, Product> 保存商品，键使用不会随着商品改名而改变的 SKU。','ArrayList<Integer> 有 remove(int index) 和 remove(Object value) 两个重载。HashMap 的 put 遇到旧键会替换对应值，创建商品时可先检查键是否存在。在增强 for 中避免直接结构性修改正在遍历的列表，可使用 removeIf 或迭代器。'],
+    code:`Map<String, Integer> stock = new HashMap<>();
+stock.put("P001", 5);
+stock.put("P002", 8);
+System.out.println(stock.get("P001"));
+List<String> skus = new ArrayList<>(stock.keySet());
+Collections.sort(skus);
+System.out.println(skus);`,
+    task:'模拟重复添加 P001，修改代码使重复输入被拒绝。', pass:'P001 的库存仍为 5。输出 2 个 SKU，并能说明排序的目的。', q:'同一个键连续 put 两次，普通 HashMap 保存什么？', a:['最后一次的值','两个值','第一次的值'], correct:0, why:'普通 Map 的一个键只对应一个值，第二次 put 会替换旧值。'},
+  types: {title:'枚举、异常、泛型与标准库', status:'covered', source:'第五次 main.pdf 第 2–35 页 · 教材异常处理和泛型节选', label:'Java · 片段',
+    explain:['枚举适合表示有限的一组状态或动作。泛型给容器和方法附加类型约束，例如 List<Product> 让编译器及早发现错放的类型。泛型实参用 Integer 等引用类型。','抛异常可以让失败路径与成功路径分开。在输入边界捕获可处理的异常，例如文本转数字失败时提示重新输入。字符串内容比较通常用 equals，清理空白用 strip，Math 可用于求最大值等数值操作。'],
+    code:`try {
+    int stock = Integer.parseInt(" 12 ".strip());
+    System.out.println(Math.max(0, stock));
+} catch (NumberFormatException ex) {
+    System.out.println("请输入整数");
+}`,
+    task:'把 12 改成 twelve。再定义枚举 Movement，包含 IN 和 OUT，用 switch 分派两种操作。', pass:'非法文本有明确提示；对两个有效枚举值分别调用正确的方法。', q:'List<int> 的正确替代写法是什么？', a:['List<Integer>','List<"int">','List<int[]>，其中每个元素是 int'], correct:0, why:'Integer 是 int 对应的包装类型，能作为泛型类型参数。'},
+  contracts: {title:'接口、多态与集合选型', status:'deepen', source:'第三次教材提及类关系 · 第四次教材展示集合接口', label:'Java · 接口与一个实现（import java.util.*）',
+    explain:['接口描述调用方可依赖的方法。用接口类型接收对象，运行时由实际实现执行方法。先让业务层依赖 StockRepository，再切换为内存、文件或数据库实现，业务规则仍可复用。','理解 extends、implements、override 和组合。用 Set 表示去重，用 List 表示顺序，用 Map 表示键值映射。自定义类型充当 HashSet 元素或 HashMap 键时，需要一致的 equals/hashCode；初学项目用不可变 String SKU。'],
+    code:`interface StockRepository {
+    Optional<Integer> find(String sku);
+}
+
+class MemoryStockRepository implements StockRepository {
+    private final Map<String, Integer> stock = Map.of("P001", 5);
+
+    @Override
+    public Optional<Integer> find(String sku) {
+        return Optional.ofNullable(stock.get(sku));
+    }
+}`,
+    task:'写一个方法接收 StockRepository 和 SKU。再写一个永远返回 Optional.empty() 的测试实现。', pass:'使用两个实现时调用方代码一致，能区分已找到商品与空结果。', q:'哪个依赖最便于在测试时替换存储实现？', a:['具体的数据库连接对象','StockRepository 接口','写死的文件路径'], correct:1, why:'接口提供共同的行为契约，调用方可以接受任意满足契约的实现。'},
+  files: {title:'文件持久化、编码与资源管理', status:'deepen', source:'第二次教材 §3.7.3 · 第五次教材异常处理节选', label:'FileDemo.java · 完整程序',
+    explain:['持久化要跨进程保留状态。定义文件格式，例如每行 SKU 和整数库存，以制表符分隔。用 UTF-8 保留中文；启动时区分第一次运行和已有文件损坏。路径相对当前工作目录，排错时可打印 toAbsolutePath()。','示例覆盖小文件的读写。项目保存时先写同目录临时文件，再尝试原子替换。文件系统不支持原子移动时需处理失败并保留原数据。自己打开流时用 try-with-resources；逐行读取大型文件，避免一次载入全部内容。'],
+    code:String.raw`import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.io.IOException;
+
+public class FileDemo {
+    public static void main(String[] args) throws IOException {
+        Path path = Path.of("stock-demo.tsv");
+        Files.writeString(path, "P001\t5\n", StandardCharsets.UTF_8);
+        System.out.print(Files.readString(path, StandardCharsets.UTF_8));
+    }
+}`,
+    task:'改成保存两条记录，分两个 Java 程序写入和读取。用 split("\\t", -1) 拆分行。', pass:'重启后读取一致；手工写入坏行时报告行号并拒绝覆盖文件。', q:'已有库存文件读到非法数量，启动时首先怎么做？', a:['立刻写入空库存覆盖原文件','指出坏记录并保留文件','自动把所有坏数据改成 0'], correct:1, why:'保留原文件能帮助定位错误，也能避免用错误状态覆盖用户数据。'},
+  streams: {title:'Lambda、排序与 Stream 汇总', status:'new', source:'补齐查询和数据汇总', label:'Java · 片段（import java.util.*）',
+    explain:['Lambda 为接口提供一小段行为，例如 n -> n < 5 表示一个判断规则。Comparator 说明如何比较两个元素，复杂排序可以先按数量，再按 SKU。','Stream 把筛选、映射、排序和汇总组织成管道。filter 和 sorted 是中间操作，toList 或 count 是终止操作。先写出等价的循环，并用相同输入对照结果。'],
+    code:`List<Integer> quantities = List.of(8, 1, 3, 5);
+List<Integer> lowStock = quantities.stream()
+        .filter(quantity -> quantity < 5)
+        .sorted()
+        .toList();
+System.out.println(lowStock);`,
+    task:'调整阈值为 6，用 for 循环实现同样的筛选和排序。', pass:'两段代码都输出 [1, 3, 5]。两段代码跑完后原列表保持原顺序。', q:'哪一步产出本例的最终列表？', a:['filter','sorted','toList'], correct:2, why:'toList 是终止操作，触发整个管道并返回结果。'},
+  tools: {title:'Git 与 Maven：让项目可以重建', status:'new', source:'补齐版本管理、依赖和打包', label:'PowerShell · 在含 pom.xml 的 Git 项目根目录运行',
+    explain:['Maven 用 pom.xml 声明项目、依赖和构建配置。按约定把业务代码放进 src/main/java，测试放进 src/test/java。选用 Maven Wrapper 后，其他人可以用项目自带的脚本运行构建。','Git 提交记录你验证过的一次变化。先 git status，再 git add 指定文件，git diff --cached 检查暂存差异，最后 git commit。将 target/、本地数据库文件及密钥配置排除出仓库。'],
+    code:String.raw`git status
+.\mvnw.cmd test
+.\mvnw.cmd package
+git add pom.xml src .gitignore
+git diff --cached
+git commit -m "Add inventory domain and tests"`,
+    task:'用 Spring Initializr 生成 Maven 项目，选择 Java 21，保留 Maven Wrapper。运行测试和打包，再创建首次提交。', pass:'target 下产生 JAR；Git 记录包含业务代码和构建配置。换目录检出后仍可执行测试。', q:'Maven 主要从哪个文件读取依赖声明？', a:['README.md','pom.xml','.gitignore'], correct:1, why:'pom.xml 是 Maven 的项目模型，其中 dependencies 声明所需的库。', link:['Maven 入门指南','https://maven.apache.org/guides/getting-started/']},
+  testing: {title:'断点调试与 JUnit 测试', status:'new', source:'补齐可重复验证和排错', label:'Java · JUnit 测试方法（需 JUnit Jupiter 与 Product）',
+    explain:['遇到异常时先找错误类型和堆栈中属于自己项目的代码行。设断点后用 Step Over 执行下一行，用 Step Into 进入被调用的方法，观察参数和字段什么时候偏离预期。','测试把规则写成可重复验证的例子。先准备数据，再执行动作，最后断言。库存测试至少覆盖正常扣减、恰好扣完、负数和库存不足，并确认失败后状态保持。'],
+    code:`@org.junit.jupiter.api.Test
+void rejectsInsufficientStock() {
+    Product product = new Product(3);
+    org.junit.jupiter.api.Assertions.assertThrows(
+            IllegalArgumentException.class, () -> product.take(4));
+    org.junit.jupiter.api.Assertions.assertEquals(3, product.stock());
+}`,
+    task:'给 Product 补写三个测试：扣到 1、扣到 0、扣负数。临时改坏边界判断，观察哪个测试失败，再修复。', pass:'全部测试最终通过，并能从失败信息定位边界错误。', q:'库存不足测试还应核对什么？', a:['运行速度一定变快','原库存没有变化','异常文字必须是英语'], correct:1, why:'只断言抛出异常，可能遗漏先修改数据再抛错的问题。', link:['JUnit 官方指南','https://docs.junit.org/current/user-guide/']},
+  sql: {title:'SQL、JDBC 与数据库事务', status:'new', source:'补齐结构化存储与一致性', label:'SQL · 建表和查询',
+    explain:['表中的主键唯一标识记录。先学 CREATE TABLE、INSERT、SELECT、UPDATE、DELETE，再用外键与 JOIN 关联商品和出入库记录。为数量添加 CHECK 约束，让数据库也能拒绝非法数据。','JDBC 是 Java 访问关系数据库的 API。用 PreparedStatement 绑定参数。数量更新和写流水应进入同一个事务，一步失败就回滚。实际扣减时可用带有 stock >= ? 条件的单条 UPDATE 并检查受影响行数，避免并发读改写造成超卖。'],
+    code:`CREATE TABLE product (
+    sku VARCHAR(40) PRIMARY KEY,
+    stock INTEGER NOT NULL CHECK (stock >= 0)
+);
+INSERT INTO product (sku, stock) VALUES ('P001', 5);
+INSERT INTO product (sku, stock) VALUES ('P002', 1);
+SELECT sku, stock FROM product WHERE stock < 3 ORDER BY sku;`,
+    task:'在本地 H2 执行 SQL。添加 movement 表，通过 sku 外键关联 product。编写用 PreparedStatement 按 SKU 查找的 JDBC 方法。', pass:'低库存查询只返回 P002。试着更新成负数，数据库拒绝；事务发生错误时两张表无半成品。', q:'扣库存成功、写流水失败，事务应怎么处理？', a:['提交库存修改','回滚整个事务','删除 product 表'], correct:1, why:'同一业务动作要么完整落库，要么撤销其中的修改。', link:['PostgreSQL 官方 SQL 教程','https://www.postgresql.org/docs/current/tutorial-sql.html']},
+  http: {title:'HTTP、JSON 与 REST 接口', status:'new', source:'补齐浏览器与后端通信', label:'HTTP · 创建商品的请求与响应',
+    explain:['客户端向方法和路径确定的接口发送请求。JSON 表达结构化数据，HTTP 状态码表达请求结果。常见约定：GET 查询，POST 创建，PATCH 局部更新，DELETE 删除。','给接口写清楚字段、示例和错误。创建成功用 201，可附带 Location；无效参数用 400，SKU 不存在用 404，试图创建重复 SKU 用 409。库存扣减可设计成 POST /api/movements，表示新建一次出入库记录。'],
+    code:`POST /api/products HTTP/1.1
+Content-Type: application/json
+
+{"sku":"P001","stock":5}
+
+HTTP/1.1 201 Created
+Location: /api/products/P001
+Content-Type: application/json
+
+{"sku":"P001","stock":5}`,
+    task:'用下面的接口模拟对照四种响应。随后写一条查询商品的请求和两个错误用例。', pass:'能说清请求方法、路径和返回码分别负责什么，并解释 400、404、409 的区分。', q:'创建商品时 SKU 格式合法，但已存在，应选什么状态码？', a:['201','404','409'], correct:2, why:'当前资源状态与创建操作冲突。', link:['MDN HTTP 概览','https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview']},
+  spring: {title:'Spring Boot：Controller、Service、Repository', status:'new', source:'补齐后端框架与分层', label:'Java · Spring MVC 查询端点片段',
+    explain:['用 Spring Initializr 创建 Java 21、Maven 项目。加入 Spring Web、Validation、Spring Data JPA 与 H2 Database。在启动类所在包的子包中组织 controller、service、repository。Spring 创建组件后，通过构造方法把 service 注入 controller。','Controller 校验请求 DTO 并返回 JSON，Service 决定业务规则和事务边界，Repository 访问数据。先做一个 GET，再做有 @Valid 的 POST。用 @RestControllerAdvice 把可预期的业务错误映射为稳定的 HTTP 状态和消息。'],
+    code:`// ProductController 内的方法。service 由构造器注入。
+@GetMapping("/api/products/{sku}")
+ResponseEntity<ProductDto> find(@PathVariable String sku) {
+    return ResponseEntity.of(service.find(sku));
+}
+// 约定 service.find(String) 返回 Optional<ProductDto>。`,
+    task:'先用内存 Map 实现 GET 和 POST，再换成 JPA Repository，采用 H2 文件数据库 jdbc:h2:file:./data/inventory。启动后的第一次建表可用开发配置或迁移脚本，后续核对数据保留。', pass:'创建、查询、参数错误和未找到都有预期响应。进程完全退出再启动后，查询仍有已创建记录。', q:'出库数量和当前库存的业务校验主要放在哪里？', a:['Controller 里的 JSON 格式化','Service 层','HTML 样式表'], correct:1, why:'业务层可以被多个入口复用，也方便在一个事务中协调库存与流水。', link:['Spring REST 官方教程','https://spring.io/guides/gs/rest-service/']},
+  frontend: {title:'HTML 表单与 fetch 联调', status:'new', source:'补齐 Java 服务与浏览器界面的连接', label:'HTML + JavaScript · 同源查询示例',
+    explain:['HTML 组织表单和列表，CSS 控制样式，JavaScript 处理事件与调用接口。将页面放进 Spring Boot 项目的 src/main/resources/static，由同一个服务提供页面和 /api 路径。','fetch 收到 HTTP 404 或 500 时，仍可能成功返回 Response，所以要检查 response.ok。用 textContent 渲染用户输入和后端返回的商品名。界面显示加载中、空数据、失败和成功状态。'],
+    code:`<button id="load">查询 P001</button>
+<pre id="result" aria-live="polite"></pre>
+<script>
+  const result = document.querySelector('#result');
+  document.querySelector('#load').onclick = async () => {
+    result.textContent = '加载中…';
+    try {
+      const response = await fetch('/api/products/P001');
+      if (!response.ok) throw new Error('查询失败：' + response.status);
+      result.textContent = JSON.stringify(await response.json(), null, 2);
+    } catch (error) {
+      result.textContent = error.message;
+    }
+  };
+<\/script>`,
+    task:'加入新增商品表单，用 fetch POST JSON；成功后刷新列表，失败时保留表单并提示。', pass:'用浏览器 Network 面板能查看请求和返回码；故意停止后端时页面给出失败提示。', q:'fetch 收到 HTTP 404 后怎样判断响应失败？', a:['只靠 catch','检查 response.ok 或 status','只检查 JSON 是否有对象'], correct:1, why:'服务器返回 404 仍是一个 HTTP 响应。需要由业务代码判断该响应是否成功。', link:['MDN Fetch 指南','https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch']},
+  release: {title:'配置、日志与打包交付', status:'new', source:'补齐可复现运行和日常排错', label:'PowerShell · Spring Boot 项目根目录',
+    explain:['先做一个能本地运行的发布包。README 写清 Java 版本、构建命令、JAR 文件名、启动和访问地址、测试命令、数据目录及备份方式。固定关键依赖版本，保留 Wrapper。','分开应用配置和代码。应用日志能帮助定位请求和错误，避免记录密码或令牌。发布给多人后补身份认证、权限检查、HTTPS、数据库备份与恢复，再选择容器或云主机。'],
+    code:String.raw`.\mvnw.cmd clean verify
+Get-ChildItem .\target\*.jar
+# 将文件名换成上一行列出的可执行 Spring Boot JAR
+java -jar .\target\inventory-0.0.1-SNAPSHOT.jar`,
+    task:'用全新的工作目录，从 README 的第一步开始启动项目。模拟端口被占用，利用日志定位原因，再换端口运行。', pass:'构建、验证、运行各有命令；他人能按说明找到页面、创建商品并验证重启后的数据。', q:'什么最能验证交付说明足够清楚？', a:['作者电脑上已经运行','从干净目录按 README 跑通','界面截图页数很多'], correct:1, why:'从干净目录复现可以发现作者电脑里的隐式依赖和配置。'},
+  solo: {title:'独立实现低库存预警', status:'new', source:'毕业任务：从需求到验证', label:'功能合同 · 先写验收，再写实现',
+    explain:['先定义一个可测试的需求：每件商品维护低库存阈值，库存小于等于阈值时进入预警列表。决定旧数据阈值默认值、非法输入处理、接口参数和列表排序。','把任务拆成数据字段与迁移、服务层比较、API 查询、页面渲染和测试。先写预期结果，然后逐步提交。用日志、断点、SQL 查询和浏览器 Network 面板独立定位一次错误。'],
+    code:`场景                      预期
+库存 3，阈值 5            出现在预警列表
+库存 5，阈值 5            出现在预警列表
+库存 6，阈值 5            不出现在预警列表
+阈值 -1                  返回 400
+旧数据没有阈值            读取迁移后的约定默认值`,
+    task:'从空分支完成上述需求，并将设计、运行步骤和测试证据写入 README。', pass:'可以从空目录构建启动、解释分层和边界、定位失败，并让另一位同学按文档复现。', q:'在本项目约定中，库存恰好等于阈值，该怎样处理？', a:['触发预警','不触发预警','丢弃这件商品'], correct:0, why:'验收把“低于或等于”作为边界。业务实现与测试都要体现这个条件。'}
+};
+
+const gapTopics = [
+  {title:'基础语法、数组、方法与封装', status:'covered', next:'先完成基础阶段练习', detail:'第二次覆盖类型、运算、分支与循环，教材 §3.7 补充输入输出。第三次介绍数组、方法、构造器、this、static 和访问控制。', lesson:'syntax'},
+  {title:'ArrayList、HashMap 与基础查重', status:'covered', next:'用 SKU 建立商品索引', detail:'第四次讲义第 6–28 页覆盖列表和映射的增删查改与遍历，第 29–32 页有词频和查重示例。', lesson:'collections'},
+  {title:'枚举、异常、泛型与常用库', status:'covered', next:'用异常和类型表达库存规则', detail:'第五次讲义第 2–35 页已覆盖枚举、throw/try-catch、受检异常入门、泛型类、字符串、数值解析和 Math。教材节选补充泛型方法及异常处理。', lesson:'types'},
+  {title:'接口、多态与更多集合', status:'deepen', next:'练习存储接口、Set 和相等性', detail:'第三次教材介绍类关系，第四次教材介绍集合接口和实现。需要继续练习自定义接口、继承与组合、覆写、equals/hashCode、Set 和排序策略。', lesson:'contracts'},
+  {title:'文件持久化、日期与金额', status:'deepen', next:'完成文件版库存系统', detail:'第二次教材 §3.7.3 有文件输入输出，第三次教材 §4.2.2 有 LocalDate，第五次教材补充资源与异常处理。项目需补 UTF-8、坏文件恢复、持久化格式和重启验证。金额建议用整数分或带明确舍入规则的 BigDecimal。', lesson:'files'},
+  {title:'JDK、IDE 与断点调试', status:'new', next:'完成本机编译与运行', detail:'补齐 JDK 安装、版本检查、目录与类路径、IDE 选择 JDK，以及读堆栈和断点观察。', lesson:'setup'},
+  {title:'Lambda、Stream 与数据汇总', status:'new', next:'筛选并排序低库存商品', detail:'从增强 for 进阶到函数式接口、Comparator 与 filter/map/collect，保留一份循环实现作对照。', lesson:'streams'},
+  {title:'Git、Maven 与 JUnit', status:'new', next:'可重建、可回退、可自动验证', detail:'补齐 Git 提交和分支、Maven 依赖与 Wrapper、JUnit 单元测试和接口测试。应覆盖边界数据、异常和失败后的状态。', lesson:'tools'},
+  {title:'SQL、JDBC 与事务', status:'new', next:'把库存与流水存进数据库', detail:'补齐建表、主外键、增删查改、JOIN、索引基础和事务。理解 PreparedStatement；接入 Spring 后用 JPA 实现仓储。', lesson:'sql'},
+  {title:'HTTP、JSON、Spring Boot 与页面联调', status:'new', next:'做出可操作的库存 Web 应用', detail:'先定义 REST 请求与错误，再实现 Controller、Service 和 Repository；用 HTML 表单、DOM 与 fetch 连到 Java 接口。', lesson:'http'},
+  {title:'配置、日志、运行说明与部署基础', status:'new', next:'从干净目录重跑完整项目', detail:'补齐可执行 JAR、环境变量、日志、数据库文件位置、备份和交付验收。开放给多人使用前补齐权限与认证。', lesson:'release'},
+  {title:'并发进阶、JVM 调优、Redis、消息队列与微服务', status:'later', next:'单体项目跑通后按需求选择', detail:'先了解请求并发和数据库事务。线程池、JVM 性能、缓存、异步消息、容器和微服务按遇到的问题逐步学习。', lesson:'solo'}
+];
+const materialSources = [
+  ['第二次材料','完整版.pdf 第 2–43 页；简明版.pdf；《Java核心技术卷I-p46-111.pdf》§3.7（Scanner、格式化输出及文件输入输出）、§3.9（大数）。'],
+  ['第三次材料','main.pdf 第 2–37 页；simplified.pdf；core-java-12-arrays-objects-excerpt.pdf §3.10、§4.1–4.6。'],
+  ['第四次材料','main.pdf 第 2–33 页；simplified.pdf；core-java-12-collections-excerpt.pdf §5.3、§9.1.1、§9.2、§9.4.1–9.4.3。'],
+  ['第五次材料','main.pdf 第 2–35 页；simplified.pdf；java-core-volume-1-fifth-sharing-excerpt.pdf 中的字符串、异常处理、泛型及包装器节选。']
+];
+const references = [
+  ['Dev.java · Java 学习文档','https://dev.java/learn/'],
+  ['Git 官方书 · 记录变更','https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository'],
+  ['Maven 官方入门','https://maven.apache.org/guides/getting-started/'],
+  ['JUnit 官方指南','https://docs.junit.org/current/user-guide/'],
+  ['H2 · 嵌入式数据库与 JDBC','https://www.h2database.com/html/tutorial.html'],
+  ['Spring · REST 入门','https://spring.io/guides/gs/rest-service/'],
+  ['Spring · JPA 入门','https://spring.io/guides/gs/accessing-data-jpa/'],
+  ['MDN · HTTP 与浏览器通信','https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview']
+];
+const projects = [
+  {title:'命令行库存台账', subtitle:'变量、对象、集合与输入校验', focus:'跑通第一个可用程序', lesson:'objects',
+    brief:'从终端新增、查询、列出商品并执行出库。库存保存在 Map 中，优先练习规则和错误处理。SKU 规定为 1–40 位英数字、下划线或连字符。',
+    steps:['运行起步程序，试用 add P001 5、list、quit。','实现 find <SKU>，区分商品不存在和库存为零。','实现 take <SKU> <数量>。校验正整数、商品存在与库存足够，再扣减。','把输入和输出留在 CLI，提取一个容易单独测试的业务方法。'],
+    checks:['新增 P001 成功，重复新增有提示','查询存在与不存在的 SKU 都有明确反馈','成功出库和边界出库符合预期','负数、非法文本和超库存出库保持原数据'],
+    extension:'闭卷挑战：新增 restock 命令。入库数量必须为正，并处理整数溢出。',
+    download:true},
+  {title:'可保存的库存记录', subtitle:'文件读写、数据格式与自动测试', focus:'把数据保留到下次启动', lesson:'files',
+    brief:'在命令行版基础上新增 stock.tsv。商品按 SKU 排序后写出，每行两列，数量为非负整数。用同一测试覆盖保存之后的读取结果。',
+    steps:['定义 StockRepository，保留内存版本并新增文件版本。','实现加载，区分初次运行、空文件、I/O 失败、重复 SKU 和格式错误。','写入 UTF-8 临时文件，完成后替换正式文件。若保存失败，保留原数据并给出反馈。','补齐 JUnit 用例并用新进程确认重启后数据仍存在。'],
+    checks:['新增、出库后重启，库存相同','损坏记录能定位到行号，原文件仍可检查','失败保存有提示，原有效文件保留','测试覆盖空数据、坏行、重复键与正常往返'],
+    extension:'闭卷挑战：生成一份仅包含低库存记录的导出文件，原数据保持不变。'},
+  {title:'库存管理 Web 应用', subtitle:'Spring Boot、H2、REST 和浏览器界面', focus:'完成可交付的独立作品', lesson:'spring',
+    brief:'用 JDK 21、Maven、Spring Boot、Spring Data JPA 和 H2 文件库交付单体应用。页面由 Spring Boot 同源提供。最低功能为新增、查询、列表、入库和出库。',
+    steps:['建 product 与 movement 两张表，给 SKU 加主键，给流水加商品外键。编写最小数据模型和测试。','实现 POST/GET /api/products、GET /api/products/{sku} 和 POST /api/movements。设置事务，成功扣减时一并记录流水。','写两个 HTML 表单和一个表格，用 fetch 请求 API，展示加载、空数据和失败状态。','运行 .\\mvnw.cmd clean verify，打包可执行 JAR。写运行说明并从干净目录复现。'],
+    checks:['创建返回 201，坏数据 400，未知 SKU 404，重复 SKU 409','库存不足失败后，库存与流水均无半成品','页面可操作，重启后记录保留','另一人按 README 能启动并运行测试','独立完成低库存预警并覆盖边界和旧数据'],
+    extension:'毕业验收：独立新增低库存预警，说明数据迁移、接口设计、错误处理和测试。'}
+];
+const cliStarter = String.raw`import java.util.Map;
+import java.util.Scanner;
+import java.util.TreeMap;
+
+public class InventoryStarter {
+    public static void main(String[] args) {
+        Map<String, Integer> stock = new TreeMap<>();
+        try (Scanner input = new Scanner(System.in)) {
+            System.out.println("命令：add <SKU> <数量> | list | quit");
+            while (input.hasNextLine()) {
+                String line = input.nextLine().strip();
+                if (line.isEmpty()) continue;
+                String[] parts = line.split("\\s+");
+                switch (parts[0]) {
+                    case "add" -> add(stock, parts);
+                    case "list" -> stock.forEach((sku, quantity) ->
+                            System.out.println(sku + " " + quantity));
+                    case "quit" -> { return; }
+                    default -> System.out.println("未知命令");
+                }
+            }
+        }
+    }
+
+    private static void add(Map<String, Integer> stock, String[] parts) {
+        if (parts.length != 3 || !parts[1].matches("[A-Za-z0-9_-]{1,40}")) {
+            System.out.println("请输入合法 SKU 和数量");
+            return;
+        }
+        try {
+            int quantity = Integer.parseInt(parts[2]);
+            if (quantity < 0) {
+                System.out.println("库存不能为负");
+                return;
+            }
+            if (stock.putIfAbsent(parts[1], quantity) != null) {
+                System.out.println("该 SKU 已存在");
+                return;
+            }
+            System.out.println("新增成功");
+        } catch (NumberFormatException ex) {
+            System.out.println("数量必须是整数");
+        }
+    }
+    // 练习：添加 find 和 take，并为业务方法编写测试。
+}
+`;
+
+
+const $ = id => document.getElementById(id);
+const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const lessonIds = stages.flatMap(stage => stage.ids);
+const key = 'java-project-path-v1';
+let state = {lesson:lessonIds[0], complete:{}, answers:{}, checks:{}};
+try {
+  const saved = JSON.parse(localStorage.getItem(key));
+  if (saved && typeof saved === 'object') {
+    if (lessonIds.includes(saved.lesson)) state.lesson = saved.lesson;
+    for (const field of ['complete','answers','checks']) {
+      if (saved[field] && typeof saved[field] === 'object') state[field] = saved[field];
+    }
+  }
+} catch {
+  $('storage-note').textContent = '当前浏览器的进度存储不可用';
+}
+let stageIndex = stages.findIndex(stage => stage.ids.includes(state.lesson));
+let projectIndex = 0;
+let gapFilter = 'all';
+const save = () => {
+  try { localStorage.setItem(key, JSON.stringify(state)); }
+  catch { $('storage-note').textContent = '当前浏览器的进度存储不可用'; }
+};
+const badge = status => `<span class="pill ${status}">${statusLabels[status]}</span>`;
+const number = id => String(lessonIds.indexOf(id) + 1).padStart(2,'0');
+const isComplete = id => state.complete[id] === true;
+const officialLink = ([label, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
+const go = id => $(id).scrollIntoView({block:'start'});
+
+function renderProgress() {
+  const count = lessonIds.filter(isComplete).length;
+  $('progress').max = lessonIds.length;
+  $('progress').value = count;
+  $('progress-text').textContent = `${count} / ${lessonIds.length} 节`;
+  $('nav-progress').textContent = `${count} / ${lessonIds.length} 已完成`;
+  $('continue').textContent = count === lessonIds.length ? '复习课程' : state.lesson === lessonIds[0] && !count ? '从第一课开始' : '继续学习';
+}
+function renderStages() {
+  $('stages').innerHTML = stages.map((stage, index) => `
+    <button type="button" class="stage" data-stage="${index}" aria-pressed="${index === stageIndex}">
+      <span class="stage-meta"><span class="stage-icon" aria-hidden="true">${stage.icon}</span><span>${stage.ids.filter(isComplete).length} / ${stage.ids.length} 节</span></span>
+      <b>${stage.title}</b><small>${stage.goal}</small>
+    </button>`).join('');
+}
+function renderLessonList() {
+  const stage = stages[stageIndex];
+  const query = $('lesson-search').value.trim().toLowerCase();
+  $('stage-title').textContent = query ? '搜索结果' : stage.title;
+  $('stage-progress').textContent = query ? '' : `${stage.ids.filter(isComplete).length} / ${stage.ids.length}`;
+  const visible = query ? lessonIds.filter(id => {
+    const l = lessons[id];
+    return [l.title,l.source,l.explain.join(' '),l.task,l.label].join(' ').toLowerCase().includes(query);
+  }) : stage.ids;
+  $('lesson-list').innerHTML = visible.map(id => `
+    <button type="button" class="lesson-link" data-lesson="${id}" aria-current="${id === state.lesson}">
+      <span class="lesson-number">${number(id)}</span><span>${lessons[id].title}</span>
+      <span class="done" aria-label="${isComplete(id) ? '已完成' : ''}">${isComplete(id) ? '✓' : ''}</span>
+    </button>`).join('') || '<p class="empty" role="status">没有匹配课程，试试「异常」或「文件」。</p>';
+}
+const apiScenarios = [
+  {label:'创建新商品', request:'POST /api/products\n\n{"sku":"P003","stock":5}', response:'201 Created\n\n{"sku":"P003","stock":5}'},
+  {label:'库存传入负数', request:'POST /api/products\n\n{"sku":"P003","stock":-1}', response:'400 Bad Request\n\n{"message":"库存不能为负"}'},
+  {label:'查询不存在的商品', request:'GET /api/products/P999', response:'404 Not Found\n\n{"message":"商品不存在"}'},
+  {label:'重复创建 P001', request:'POST /api/products\n\n{"sku":"P001","stock":5}', response:'409 Conflict\n\n{"message":"SKU 已存在"}'}
+];
+function apiDemo() {
+  return `<section class="api-demo"><h4>试一试 HTTP 状态码</h4>
+    <form id="api-form"><label for="api-scenario">模拟情景</label><select id="api-scenario">${apiScenarios.map((scenario, i) => `<option value="${i}">${scenario.label}</option>`).join('')}</select><button class="button" type="submit">显示响应</button></form>
+    <div class="api-results"><div><strong>请求</strong><pre id="api-request">${escapeHtml(apiScenarios[0].request)}</pre></div><div><strong>模拟响应</strong><pre id="api-result" aria-live="polite">选择情景后，点击显示响应。</pre></div></div></section>`;
+}
+function renderQuiz() {
+  const l = lessons[state.lesson];
+  const answer = state.answers[state.lesson];
+  $('lesson').querySelectorAll('.answer').forEach((button, i) => {
+    button.setAttribute('aria-pressed', String(i === answer));
+    button.classList.toggle('correct', i === answer && answer === l.correct);
+    button.classList.toggle('incorrect', i === answer && answer !== l.correct);
+  });
+  $('quiz-feedback').textContent = Number.isInteger(answer) && answer >= 0 && answer < l.a.length
+    ? (answer === l.correct ? '答对了。' : '再想想。') + l.why : '';
+}
+function renderLesson() {
+  const id = state.lesson;
+  const l = lessons[id];
+  const i = lessonIds.indexOf(id);
+  $('lesson').innerHTML = `
+    <div class="lesson-meta"><span>第 ${number(id)} 课</span>${badge(l.status)}</div>
+    <h3 id="lesson-title" tabindex="-1">${l.title}</h3><p class="lesson-details">${l.source}</p>
+    ${l.explain.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+    <div class="code-panel"><div class="code-caption"><span>${escapeHtml(l.label)}</span><button class="copy" type="button" data-copy>复制</button></div><pre><code>${escapeHtml(l.code)}</code></pre></div>
+    ${id === 'http' ? apiDemo() : ''}
+    <div class="practice"><h4>动手练习</h4><p>${escapeHtml(l.task)}</p><p><strong>验收：</strong>${escapeHtml(l.pass)}</p></div>
+    <fieldset class="quiz"><legend>随堂题 · ${escapeHtml(l.q)}</legend><div class="answers">${l.a.map((option, index) => `<button type="button" class="answer" data-answer="${index}" aria-pressed="false">${escapeHtml(option)}</button>`).join('')}</div><p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p></fieldset>
+    ${l.link ? `<p class="lesson-details">${officialLink(l.link)}</p>` : ''}
+    <div class="lesson-actions"><button type="button" class="button dark-button" id="complete" aria-pressed="${isComplete(id)}">${isComplete(id) ? '✓ 已完成 · 可取消' : '标记为已完成'}</button>
+      ${i > 0 ? `<button type="button" class="button push" data-lesson="${lessonIds[i-1]}">上一课</button>` : ''}
+      ${i < lessonIds.length - 1 ? `<button type="button" class="button ${i === 0 ? 'push' : ''}" data-lesson="${lessonIds[i+1]}">下一课</button>` : '<a class="button" href="#projects">开始项目验收</a>'}</div>`;
+  renderQuiz();
+}
+function openLesson(id, {keepQuery = false, scroll = true} = {}) {
+  state.lesson = id;
+  stageIndex = stages.findIndex(stage => stage.ids.includes(id));
+  if (!keepQuery) $('lesson-search').value = '';
+  renderStages();
+  renderLessonList();
+  renderLesson();
+  renderProgress();
+  save();
+  if (scroll) {
+    $('lesson-title').focus({preventScroll:true});
+    go('lesson-title');
+  }
+}
+function renderGaps() {
+  const selected = gapFilter === 'all' ? gapTopics : gapTopics.filter(item => item.status === gapFilter);
+  $('gap-filters').innerHTML = Object.entries({all:'全部',...statusLabels}).map(([key, title]) => `
+    <button type="button" data-filter="${key}" aria-pressed="${key === gapFilter}">${title}</button>`).join('');
+  $('gap-table').innerHTML = `<div class="gap-label" aria-hidden="true"><span>知识主题</span><span>覆盖情况</span><span>下一步</span><span></span></div>` + selected.map(item => `
+    <details class="gap-row"><summary><strong>${item.title}</strong><span>${badge(item.status)}</span><span class="next-step">${item.next}</span><span class="indicator" aria-hidden="true"></span></summary>
+    <div class="gap-extra"><p>${escapeHtml(item.detail)}</p><a href="#study" data-jump="${item.lesson}">打开相关课程</a></div></details>`).join('');
+}
+function renderSources() {
+  $('source-list').innerHTML = `<ul>${materialSources.map(([title, detail]) => `<li><strong>${title}</strong> · ${escapeHtml(detail)}</li>`).join('')}</ul>
+    <p>页码以各 PDF 文件从第 1 页起计。讲义中提到另行分享的练习链接，本次压缩包中未附。</p>
+    <h3>官方学习文档</h3><ul>${references.map(ref => `<li>${officialLink(ref)}</li>`).join('')}</ul>`;
+}
+const projectKey = (project, check) => `${project}:${check}`;
+function renderProjects() {
+  $('project-grid').innerHTML = projects.map((project, i) => `
+    <button type="button" class="project-card" data-project="${i}" aria-pressed="${i === projectIndex}"><span>${project.focus}</span><b>${project.title}</b><small>${project.subtitle}</small></button>`).join('');
+  const p = projects[projectIndex];
+  $('project-detail').innerHTML = `<p class="project-overline">${p.focus}</p><h3>${p.title}</h3><p>${escapeHtml(p.brief)}</p>
+    <div class="project-columns"><div><h4>实施步骤</h4><ol>${p.steps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol></div>
+    <div><h4>项目验收</h4><div class="checklist">${p.checks.map((check,i) => `<label><input type="checkbox" data-check="${i}" ${state.checks[projectKey(projectIndex,i)] === true ? 'checked' : ''}><span>${escapeHtml(check)}</span></label>`).join('')}</div></div></div>
+    <p class="project-note">${escapeHtml(p.extension)}</p><a class="button" href="#study" data-jump="${p.lesson}">复习所需知识</a>
+    ${p.download ? '<button class="button dark-button" type="button" id="download-starter">下载 Java 起步代码</button><p class="lesson-details">将下载文件保留为 InventoryStarter.java，在对应目录运行 <code>java InventoryStarter.java</code>。</p>' : ''}`;
+}
+function downloadStarter() {
+  const url = URL.createObjectURL(new Blob([cliStarter],{type:'text/plain;charset=utf-8'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'InventoryStarter.java';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+async function copyCode(button) {
+  try {
+    await navigator.clipboard.writeText(lessons[state.lesson].code);
+    button.textContent = '已复制';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(button.closest('.code-panel').querySelector('code'));
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    button.textContent = '已选中，按 Ctrl+C';
+  }
+}
+
+$('lab-form').addEventListener('submit',event => {
+  event.preventDefault();
+  const price = $('price').valueAsNumber;
+  const qty = $('qty').valueAsNumber;
+  $('code-price').textContent = price;
+  $('code-qty').textContent = qty;
+  $('lab-out').textContent = price * qty;
+});
+$('lesson-search').addEventListener('input',renderLessonList);
+$('stages').addEventListener('click',event => {
+  const button = event.target.closest('[data-stage]');
+  if (!button) return;
+  const ids = stages[Number(button.dataset.stage)].ids;
+  openLesson(ids.find(id => !isComplete(id)) ?? ids[0], {scroll:false});
+  $('stages').querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  go('study');
+});
+$('lesson-list').addEventListener('click',event => {
+  const button = event.target.closest('[data-lesson]');
+  if (button) openLesson(button.dataset.lesson,{keepQuery:true});
+});
+$('lesson').addEventListener('click',event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.id === 'complete') {
+    const id = state.lesson;
+    state.complete[id] = !isComplete(id);
+    button.setAttribute('aria-pressed',String(isComplete(id)));
+    button.textContent = isComplete(id) ? '✓ 已完成 · 可取消' : '标记为已完成';
+    save();
+    renderProgress();
+    renderStages();
+    renderLessonList();
+  } else if (button.hasAttribute('data-answer')) {
+    state.answers[state.lesson] = Number(button.dataset.answer);
+    save();
+    renderQuiz();
+  } else if (button.dataset.lesson) {
+    openLesson(button.dataset.lesson);
+  } else if (button.hasAttribute('data-copy')) {
+    void copyCode(button);
+  }
+});
+$('lesson').addEventListener('change', event => {
+  if (event.target.id !== 'api-scenario') return;
+  $('api-request').textContent = apiScenarios[Number(event.target.value)].request;
+  $('api-result').textContent = '点击显示响应。';
+});
+$('lesson').addEventListener('submit', event => {
+  if (event.target.id !== 'api-form') return;
+  event.preventDefault();
+  $('api-result').textContent = apiScenarios[Number($('api-scenario').value)].response;
+});
+$('gap-filters').addEventListener('click',event => {
+  const filter = event.target.closest('[data-filter]');
+  if (!filter) return;
+  gapFilter = filter.dataset.filter;
+  renderGaps();
+  $('gap-filters').querySelector('[aria-pressed="true"]').focus();
+});
+$('project-grid').addEventListener('click',event => {
+  const button = event.target.closest('[data-project]');
+  if (!button) return;
+  projectIndex = Number(button.dataset.project);
+  renderProjects();
+  $('project-grid').querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  go('project-detail');
+});
+$('project-detail').addEventListener('change',event => {
+  const box = event.target.closest('[data-check]');
+  if (box) {
+    state.checks[projectKey(projectIndex, box.dataset.check)] = box.checked;
+    save();
+  }
+});
+$('project-detail').addEventListener('click',event => {
+  if (event.target.closest('#download-starter')) downloadStarter();
+});
+document.addEventListener('click',event => {
+  const link = event.target.closest('[data-jump]');
+  if (link) {
+    event.preventDefault();
+    openLesson(link.dataset.jump);
+  }
+});
+renderProgress();
+renderStages();
+renderLessonList();
+renderLesson();
+renderGaps();
+renderSources();
+renderProjects();
+
+  </script>
+</body>
+</html>
