@@ -4,11 +4,11 @@
 
 ## 站点导航
 
-| 站点 | 路径 | 在线访问（开启 GitHub Pages 后） | 简介 |
-|---|---|---|---|
-| **Java 实战路线** | [`index.html`](./index.html) | `https://shaa-yyu.github.io/Study_sites/` | 从第一行 Java 到独立交付的学习路线、代码练习与项目验收 |
-| **CET-4 研习社（2023–2025 四级真题备考）** | [`cet4/index.html`](./cet4/index.html) | `https://shaa-yyu.github.io/Study_sites/cet4/` | 2023–2025 共 21 套英语四级真题、原声听力 MP3、原版 PDF、考试/做题双模式、生词记忆与触屏圈画 |
-| **人工智能与计算科学 A 全能复习工作台** | [`ai-cs/index.html`](./ai-cs/index.html) | `https://shaa-yyu.github.io/Study_sites/ai-cs/` | 零基础友好：9 章 3 分钟导读 + 49 张大白话精讲卡 + 36 条黑话词典 + 450 道客观题 + 4 套独立考卷 + 7 大交互实验台 |
+| 站点 | 路径 | 简介 |
+|---|---|---|
+| **Java 实战路线** | [`index.html`](./index.html) | 从第一行 Java 到独立交付的学习路线、代码练习与项目验收 |
+| **CET-4 研习社（2023–2025 四级真题备考）** | [`cet4/index.html`](./cet4/index.html) | 2023–2025 共 21 套英语四级真题、原声听力 MP3、原版 PDF、考试/做题双模式、生词记忆与触屏圈画 |
+| **人工智能与计算科学 A 全能复习工作台** | [`ai-cs/index.html`](./ai-cs/index.html) | 零基础友好：9 章 3 分钟导读 + 49 张大白话精讲卡 + 36 条黑话词典 + 450 道客观题 + 4 套独立考卷 + 7 大交互实验台 |
 
 ---
 
