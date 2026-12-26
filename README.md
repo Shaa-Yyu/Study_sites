@@ -9,6 +9,12 @@
 | **Java 实战路线** | [`index.html`](./index.html) | 从第一行 Java 到独立交付的学习路线、代码练习与项目验收 |
 | **CET-4 研习社（2023–2025 四级真题备考）** | [`cet4/index.html`](./cet4/index.html) | 2023–2025 共 21 套英语四级真题、原声听力 MP3、原版 PDF、考试/做题双模式、生词记忆与触屏圈画 |
 | **人工智能与计算科学A复习网页** | [`ai-cs/index.html`](./ai-cs/index.html) | 零基础友好 & 手机端适配：9 章 3 分钟导读 + 58 张全量精讲卡（已融入 12.16 期末串讲精华）+ 44 条黑话词典 + 625 道客观题 + 2 套真题卷与 3 套模拟卷 + 19 道大题 + 7 大交互实验台 |
+| **AI4S MLIP × 固态电池离子扩散系统学习工作台** | [`ai4s-mlip-battery-lab/index.html`](./ai4s-mlip-battery-lab/index.html) | 机器学习原子间势（MLIP）与固态电解质离子扩散系统学习：势能面、等变图神经网络、分子动力学扩散与科研工作流 |
+| **四语言交互式编程学院** | [`code-compiler-lab/index.html`](./code-compiler-lab/index.html) | Python / TypeScript / C / Java 四语言编译原理、AST/字节码/汇编执行链路与交互式编程学习工作台 |
+| **神经网络零基础深度实验室** | [`neural-network-lab/index.html`](./neural-network-lab/index.html) | 从线性函数、激活函数、均方误差、导数与链式法则到神经网络交互式可视化实验台 |
+| **QC Lab · ORCA × Gaussian 计算化学工作台** | [`orca-gaussian-lab/index.html`](./orca-gaussian-lab/index.html) | ORCA 7.0.0 × Gaussian 09W 计算化学实战指南：从分子坐标、输入文件到能量、光谱、报错排查与训练集构建 |
+| **ORCA 7.0 零基础系统学习实验室** | [`orca-zero-to-hero/index.html`](./orca-zero-to-hero/index.html) | 从零直觉启蒙到 ORCA 7.0.0 输入卡（`.inp`）编写、实战计算、排错与科研自动化工作流 |
+| **Terminal Studio · Linux × Windows 双终端训练场** | [`terminal-trainer/index.html`](./terminal-trainer/index.html) | Linux (Bash) 与 Windows (PowerShell / CMD) 6 章零基础教程、边学边闯关实战、目录权限/进程练习与双平台命令速查对照表 |
 
 ---
 
@@ -32,3 +38,16 @@
 - **生词本与艾宾浩斯记忆**：一键收藏上下文例句与高亮生词，内置 SM-2 间隔重复闪卡与四选一自测。
 - **手机与平板触屏圈画**：响应式布局适配移动端与平板，支持荧光笔/红笔/蓝笔/橡皮擦、手写笔自动落笔圈画与防误触。
 - **纯前端离线可用**：支持 710 分制估分、错题本归集及 JSON 备份导出/合并导入；完整 `cet4/` 目录下载后双击 `cet4/index.html` 即可离线使用。
+
+---
+
+## 新增交互式学习实验室（纯单文件零 CDN 离线可用）
+
+以下 6 个站点均为零外部依赖的单文件 HTML，直接通过 GitHub Pages 访问或本地双击对应 `index.html` 即可离线使用：
+
+- **AI4S MLIP × 固态电池离子扩散系统学习工作台（[`ai4s-mlip-battery-lab/`](./ai4s-mlip-battery-lab/)）**：围绕绝热近似与势能面、保守力与自动微分、欧氏对称与等变图神经网络、周期边界与长程静电耦合，系统梳理机器学习势函数在固态电池离子扩散中的应用。
+- **四语言交互式编程学院（[`code-compiler-lab/`](./code-compiler-lab/)）**：对比 Python、TypeScript、C、Java 四种语言的词法/语法分析、AST、类型检查、字节码与汇编执行过程，结合交互式练习加深对语言与编译运行机制的理解。
+- **神经网络零基础深度实验室（[`neural-network-lab/`](./neural-network-lab/)）**：从一次函数、分段激活、均方误差、导数与链式法则等直觉概念出发，交互式拆解神经网络的前向传播与反向传播原理。
+- **QC Lab · ORCA × Gaussian 计算化学工作台（[`orca-gaussian-lab/`](./orca-gaussian-lab/)）**：面向 ORCA 7.0.0 与 Gaussian 09W 双软件的量化计算工作台，涵盖输入准备、能量与光谱计算、常见异常终止排查及数据后处理。
+- **ORCA 7.0 零基础系统学习实验室（[`orca-zero-to-hero/`](./orca-zero-to-hero/)）**：从零基础直觉启蒙切入，分阶段掌握 ORCA 7.0.0 `.inp` 编写、任务实战、报错诊断与科研自动化流程。
+- **Terminal Studio · Linux × Windows 双终端训练场（[`terminal-trainer/`](./terminal-trainer/)）**：提供 6 章零基础教程、交互式闯关任务、目录与权限/进程模拟练习，以及 Linux (Bash) ↔ Windows (PowerShell / CMD) 常用命令速查对照表。

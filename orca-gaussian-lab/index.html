@@ -1,0 +1,1762 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QC Lab · ORCA × Gaussian 计算化学工作台</title>
+<style>*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+:root{
+ color-scheme:dark;--bg:#0a111f;--panel:#111d30;--surface:#182840;--line:#293d58;
+ --text:#edf5ff;--muted:#a2b5cd;--accent:#77caff;--teal:#5ee3cc;--code:#080f1c;
+ --good:#56dfaa;--warn:#ffb962;--bad:#ff8292;--tint:#163651;
+ font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif
+}
+:root[data-theme=light]{
+ color-scheme:light;--bg:#eff4fa;--panel:#fff;--surface:#f4f8fc;--line:#cedaea;
+ --text:#142947;--muted:#526682;--accent:#095dac;--teal:#00776d;--code:#f3f7fc;
+ --good:#00794e;--warn:#a85200;--bad:#be2741;--tint:#e2f1ff
+}
+body{margin:0;background:var(--bg);color:var(--text);overflow-wrap:anywhere}
+.wrap{width:min(92%,1420px);margin:auto}
+header{position:sticky;top:0;z-index:3;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 6px 25px #040c1912}
+.top,.row,button,#brand,nav,.source>div,.flow,.flow>div{display:flex;align-items:center;gap:10px}
+.top{padding:14px 0;border-bottom:1px solid var(--line)}
+#brand{margin-right:auto;font:bold 23px "Segoe UI",sans-serif;letter-spacing:-.7px}
+#brand svg{width:36px;height:36px;color:var(--teal)}
+svg:not(.mol){width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#progress{color:var(--teal)}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:0}
+button,input,textarea,select{color:inherit;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:8px 13px;background:var(--surface);max-width:100%}
+button,summary,select{cursor:pointer}
+button{justify-content:center;transition:background .15s,border-color .15s}
+button:hover,summary:hover{color:var(--accent);border-color:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+button.active,.badge{color:var(--accent);background:var(--tint);border-color:var(--accent)}
+button.primary{background:#6cd1ff;color:#061d33;border-color:transparent;font-weight:700}
+button.primary:hover{background:#96e5ff}
+nav button,nav button.active{background:transparent;border:0;border-radius:0;min-height:54px;font-weight:600}
+nav button{color:var(--muted)}
+nav button.active{box-shadow:inset 0 -3px var(--accent);background:linear-gradient(transparent,var(--tint))}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding:28px 0 72px}
+.stack,.grid,.tiles,.choices{display:grid;gap:18px;align-items:start;align-content:start}
+.stack{grid-template-columns:minmax(0,1fr)}
+.grid{grid-template-columns:repeat(2,1fr)}
+.tiles{grid-template-columns:repeat(3,1fr)}
+.choices{grid-template-columns:repeat(4,1fr);gap:10px;align-items:stretch}
+.row{flex-wrap:wrap}
+.card,.hero,.flow{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 5px 16px #00000008}
+.hero{position:relative;overflow:hidden;color:#f5fbff;padding:clamp(25px,3vw,48px);border-color:#315180;
+ background:linear-gradient(100deg,#11213b 25%,transparent 80%),radial-gradient(ellipse at 74% 60%,#245387,transparent 55%),linear-gradient(#8bbcff12 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#8bbcff12 1px,transparent 1px) 0 0/32px 32px,#101e38}
+.hero>div{width:58%}
+.mol{position:absolute;right:2%;top:4%;height:92%;width:44%;filter:drop-shadow(0 8px 10px #020a254d)}
+.hero small{color:#71efdd;font:600 12px Consolas,monospace;letter-spacing:2px}
+.hero h1{font-size:clamp(32px,3.3vw,50px);margin:10px 0}
+.hero p{color:#c1d3eb;margin:0 0 22px}
+.hero button{padding:10px 21px}
+.hero button:not(.primary){background:#203c60;border-color:#486588;color:white}
+h1,h2,h3,p,pre,ol,ul{margin:0}
+h1,h2,h3{line-height:1.4}
+h1{font-size:28px}h2{font-size:20px}h3{font-size:17px;margin:16px 0 8px}
+small,p,li,label{color:var(--muted)}
+small{font-size:13px;font-weight:400}
+ol,ul{padding-left:1.4em}
+li+li{margin-top:6px}
+.badge{display:inline-block;padding:3px 10px;border-radius:7px;font-size:13px;font-weight:600}
+.decision p{margin:12px 0}
+.tiles button{padding:16px;text-align:left;justify-content:space-between;gap:14px;color:var(--accent)}
+.tiles button div{margin-right:auto;color:var(--text);font-size:16px;font-weight:600}
+.tiles small,.flow small{display:block;margin-top:3px}
+.tiles button span{font:16px Consolas,monospace;border:1px solid var(--line);padding:10px;border-radius:10px;color:var(--teal)}
+.flow{gap:16px;justify-content:space-around;color:var(--accent);font-size:20px}
+.flow b{font-size:15px;color:var(--text);padding:12px;background:var(--surface);border-radius:10px;text-align:center;flex:1}
+.flow>div:first-of-type{display:grid;flex:1.25}
+.flow>div:last-child{flex:4}
+summary{font-weight:600}
+summary::marker{color:var(--accent)}
+details[open]>*,details+details{margin-top:12px}
+details[open]>summary{margin:0}
+label{font-size:14px}
+input,textarea{display:block;background:var(--code);color:var(--text);width:100%;margin-top:5px}
+select{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:space-between;background:var(--code) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237aa2c9' d='M2.5 4.2 6 7.8l3.5-3.6z'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--text);width:100%;margin-top:5px;padding-right:34px;white-space:nowrap;overflow-wrap:normal;text-overflow:ellipsis}
+select::picker-icon{display:none}
+.row>select{display:inline-flex;width:auto;min-width:128px;margin-top:0}
+textarea,pre,code{font:14px/1.65 Consolas,"Cascadia Mono",monospace;tab-size:2}
+textarea{resize:vertical}
+pre{padding:15px;background:var(--code);white-space:pre-wrap;overflow:auto;max-height:55vh;border-radius:9px}
+.source{border:1px solid var(--line);border-radius:11px;background:var(--code)}
+.source>div{padding:7px 13px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);justify-content:space-between}
+.source button{padding:3px 9px;font-size:12px;flex:none}
+.source svg{width:14px;height:14px}
+.key,[role=log]{color:var(--teal)}
+.num{color:var(--accent)}
+.ok{color:var(--good)}.warn{color:var(--warn)}.error{color:var(--bad)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;margin-top:12px}
+th,td{padding:10px;border-bottom:1px solid var(--line)}
+th{color:var(--accent)}
+dialog{margin:0 0 0 auto;width:min(520px,100%);height:100%;max-height:none;max-width:none;padding:24px;color:inherit;background:var(--panel);border:1px solid var(--line)}
+dialog::backdrop{background:#030913ae}
+#close{float:right}
+#reference{margin-top:22px}
+#reference .source{margin:12px 0 24px}
+#toast:not(:empty){position:fixed;bottom:5%;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:12px;z-index:5}
+@media(max-width:1000px){
+ .choices,.tiles{grid-template-columns:repeat(2,1fr)}
+ nav button{padding:6px;gap:5px}
+ .flow>div:last-child{display:grid;grid-template-columns:1fr 1fr;flex:2}
+ .card{padding:16px}
+ .grid .grid{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ .grid,.tiles{grid-template-columns:1fr}
+ nav{grid-template-columns:repeat(3,1fr)}
+ nav button{min-height:38px;font-size:13px}
+ .top{gap:5px;padding:8px 0;flex-wrap:wrap}
+ .top button{font-size:12px;padding:6px;gap:4px}
+ #brand{font-size:17px;gap:4px}
+ #brand svg{width:24px;height:24px}
+ .hero>div{width:100%}
+ .mol{position:static;width:100%;height:145px;margin-top:15px}
+ .flow{flex-direction:column;gap:6px}
+ .flow>div:first-of-type{display:flex}
+ .flow>div,.flow>b{width:100%}
+ .flow span{transform:rotate(90deg)}
+ .stack,.grid,.tiles{gap:12px}
+ th,td{padding:4px;font-size:13px}
+ main{padding-top:14px}
+}
+@media(max-width:480px){
+ nav svg,#rules svg,#progress svg{display:none}
+ button{padding:7px 9px}
+ .hero{padding:18px}
+ .hero button{padding:8px 12px}
+}
+</style>
+<body>
+<header><div class="wrap top">
+  <strong id="brand">QC Lab</strong>
+  <button id="progress" data-go="arena"></button>
+  <button id="rules">本机铁律</button>
+  <button id="theme"></button>
+</div><nav class="wrap"></nav></header>
+<main class="wrap"></main>
+<dialog><button id="close">关闭 ×</button><h2>本机铁律</h2><div id="reference"></div></dialog>
+<div id="toast" role="status"></div>
+<script>;(function () {
+'use strict';
+const orca = 'D:\\Professional\\ORCA';
+const g09 = 'D:\\Professional\\Gaussian\\G09W';
+const ai = 'D:\\Professional\\AI4S-MLIP';
+const py = ai+'\\.venv\\Scripts\\python.exe';
+const skills = 'C:\\Users\\34408\\.gemini\\config\\skills\\';
+const os = skills+'orca-7-local\\scripts\\';
+const ms = skills+'ai4s-mlip-g09-local\\scripts\\';
+const wf = 'D:\\Professional\\AI4S-Workflows';
+const pdf = 'C:\\Users\\34408\\Desktop\\orca_manual_7_0_0.pdf';
+const mpi = 'C:\\Program Files\\Microsoft MPI\\Bin\\mpiexec.exe';
+const run = path => "& '"+path+"' ";
+const exe = tool => run(orca+'\\'+tool+'.exe');
+const script = path => run(py)+"'"+path+"' ";
+const oc = name => exe('orca')+name+'.inp > '+name+'.out';
+const gc = name => run(g09+'\\g09.exe')+name+'.gjf '+name+'.log';
+const format = name => run(g09+'\\formchk.exe')+name+'.chk '+name+'.fchk';
+const preopt = script(ms+'mlip_preopt_to_g09.py');
+const gpu = preopt+'--input ethanol.xyz --name ethanol --model mace-off-medium --device cuda';
+const META = {
+  title:'本机量子化学实战工作台', subtitle:'ORCA 7.0.0 × Gaussian 09W · 从分子坐标到能量、光谱与训练集', version:'1.0.0',
+  machineSummary:['ORCA 7.0.0 64-bit · MS-MPI','Gaussian 09W Rev D.01 32-bit','RTX 5060 · AI4S-MLIP',
+    '在普通 PowerShell 中进入 '+orca+'\\jobs，为每项任务新建独立英文目录。按命令中的文件名保存输入，使用纯文本并保留尾部空行。']
+};
+function card(id,name,badge,path,version,highlights,rules,quickCmd){
+  return {id,name,badge,path,version,highlights,rules,quickCmd};
+}
+const ENV_CARDS = [
+  card('orca','ORCA 7.0.0','64-bit',orca,'7.0.0',[
+    '安装目录含子目录共 99 个 .exe 文件。桌面 ORCA 7.0 终端.lnk 支持拖入 .inp，默认目录 '+orca+'\\jobs',
+    'SURFF 可用于 GOAT、SOLVATOR、DOCKER 和 MD。支持 .xyz、.mol、.sdf、.pdb。',
+    'SmartSCF 可选 SmartSCF(AH) 或 SmartSCF(BFGS)。DHS、OptTS 和 NEB-TS 用于过渡态搜索。',
+    '标准 MDCI 支持 DLPNO-CCSD(T)，可选 NormalPNO/2026、TightPNO/2026。未安装 autoci。',pdf],
+    ['作业路径只用无空格 ASCII。带电体系默认关闭 NumHessTransInvar。','TFSI⁻、FSI⁻、PF6⁻、BF4⁻ 用 ma-def2-TZVP、def2-TZVPD 或 adef2-TZVPD。'],
+    run(orca+'\\launch_orca_terminal.cmd')),
+  card('g09','Gaussian 09W','32-bit',g09,'Rev D.01',['GAUSS_EXEDIR 指向安装目录，GAUSS_SCRDIR 指向 D:\\Professional\\Gaussian\\Scratch','formchk.exe 把二进制检查点转成文本。'],
+    ['%mem=1GB，绝不超过 1500MB。%nprocshared=4，SMP 崩溃可降到 1。','DFT 加 Int=UltraFine，色散可写 em=gd3bj。末尾留两整行空白。'],gc('opt_freq')),
+  card('mpi','MS-MPI 与内存预算','4 核',mpi,'10.1.12498.52',['%maxcore 按每核 MB 计。4 × 1500 × 1.3 估算峰值 7800 MB。',os+'run_orca7.ps1 检查内存、设置 PATH 并检查正常终止，可选 -ExportJson。'],
+    ['核数 × 每核预算 ≤ 10000 MB。脚本默认上限 12000 MB，超限应先减核，慎用 -ForceMem。','全路径启动主程序，由它调度 MPI。'],oc('opt_freq')),
+  card('mlip','AI4S-MLIP GPU','RTX 5060',ai,'Python 3.11.18',[
+    'torch 2.9.1+cu128、ase 3.30.0、mace-torch 0.3.17、chgnet 0.4.2、rdkit、pymatgen',
+    'A 预优化 mlip_preopt_to_g09.py 支持 --auto-heal 与 --formchk，B 构象筛选 conformer_screen_to_g09.py，C 力标签 g09_logs_to_extxyz.py，D 外接势 '+ms+'g09_external_mace.cmd'],
+    ['只用 '+py+'。MACE-OFF23 medium 用于中性有机物和水，仅含 H,C,N,O,F,P,S,Cl,Br,I。','含 Li 用 MACE-MP-0 small（89 元素），无机晶体可用 CHGNet 0.3.0。外接势回传梯度等于负的力。'],gpu),
+  card('viz','后处理与可视化','VESTA / Origin / Blender / MATLAB',orca,'Origin 2022',[
+    'orca_plot 生成密度与静电势网格，orca_pltvib 提取振动轨迹。','orca_mapspc 展宽谱线，orca_2json 输出结构数据，orca_2mkl 和 orca_2aim 对接 Multiwfn。'],
+    ['先核对正常结束标志，密度和静电势要用相同网格。'],exe('orca_plot')+'opt_freq.gbw -i'),
+  card('workflow','7 工具自动化流水线','wf1–wf4',wf,'ORCA 7 联动',[
+    'wf1_solvation_orca_viz.py 从 MLIP 到 ORCA，再送 VESTA、Origin、MATLAB、Blender。',
+    'wf2_electrolyte_md_diffusion.py 多温 MD 提取 MSD、D(T)、活化能与锂通道。',
+    'wf3_active_learning_mace.py 从 MD 抽帧，用 EnGrad 或 Force 打标微调。',
+    'wf4_reaction_ts_barrier.py 从 MLIP 到 NEB-TS、频率和 IRC，再绘制 Origin 能垒图。'],
+    ['先用 doctor_workflows.py 体检，再核对各脚本的输入参数。'],script(wf+'\\doctor_workflows.py').trim())
+];
+
+function mol(id,name,formula,charge,mult,xyz,note){
+  return {id,name,formula,charge,mult,isAnion:charge<0,hasMetal:/^Li /m.test(xyz),atomCount:xyz.split('\n').length,xyz,note};
+}
+// Å。乙醇、EC、TFSI 用 RDKit EmbedMolecule(seed=27) + MMFF，Li 沿羰基方向放置。
+const water = mol('water','水','H2O',0,1,'O 0 0 0\nH 0.7572 0 0.5865\nH -0.7572 0 0.5865','O–H 约 0.958 Å，夹角约 104.5°。');
+const ethanol = mol('ethanol','乙醇','C2H5OH',0,1,`C 0.83631 -0.33833 -0.06200
+C -0.34976 0.58568 0.12090
+O -1.51279 -0.17150 0.42248
+H 0.65676 -1.04084 -0.88249
+H 1.00071 -0.93731 0.83972
+H 1.74440 0.23111 -0.27877
+H -0.17064 1.27953 0.94736
+H -0.53603 1.16947 -0.78563
+H -1.66897 -0.77779 -0.32158`,'MMFF 起点，比较羟基旋转前后的构象。');
+const ec = mol('li_ec','锂离子与碳酸乙烯酯','LiC3H4O3+',1,1,`Li 4.552 0.292 -0.540
+O 2.66927 0.17150 -0.31682
+C 1.46146 0.09390 -0.17346
+O 0.79679 -1.04494 0.18612
+C -0.58109 -0.78207 -0.00034
+C -0.65891 0.70240 0.14752
+O 0.59302 1.13424 -0.35108
+H -0.86873 -1.11892 -1.00204
+H -1.18530 -1.30984 0.74242
+H -0.74524 1.01523 1.19361
+H -1.48127 1.13851 -0.42592`,'EC 经 MMFF 预优化，Li⁺ 距羰基氧约 1.90 Å，需再优化整个团簇。');
+const tfsi = mol('tfsi','双三氟甲磺酰亚胺阴离子','C2F6NO4S2-',-1,1,`F 2.37423 1.75800 -0.19367
+C 2.54157 0.41853 0.02714
+F 2.67345 -0.14552 -1.21076
+F 3.75111 0.28159 0.64263
+S 1.16079 -0.30154 0.97813
+O 1.49974 -1.72093 1.10229
+O 1.15248 0.44037 2.24245
+N 0.01609 0.08539 -0.04493
+S -1.34349 -0.67437 0.23963
+O -1.92241 -0.53795 1.57801
+O -1.44800 -2.01662 -0.34039
+C -2.39334 0.37309 -0.82342
+F -3.70126 -0.01370 -0.84057
+F -2.38459 1.68402 -0.43699
+F -1.97636 0.36965 -2.12613`,'MMFF 初始构象。用 ma-def2-TZVP 描述阴离子电子云。');
+const methyl = mol('methyl_radical','甲基自由基','CH3•',0,2,'C 0 0 0\nH 1.08 0 0\nH -0.54 0.93531 0\nH -0.54 -0.93531 0','平面双重态，检查自旋污染。');
+const shell = mol('li_h2o_cluster','二水合锂离子','Li(H2O)2+',1,1,'Li 0 0 0\nO 1.90 0 0\nH 2.4865 0.7572 0\nH 2.4865 -0.7572 0\nO -1.90 0 0\nH -2.4865 0 0.7572\nH -2.4865 0 -0.7572','两侧氧端朝向 Li⁺，优化后复查配位数。');
+const li = mol('li','锂离子','Li+',1,1,'Li 0 0 0','两个电子，单重态。适合单点计算。');
+const MOLECULE_PRESETS = [water,ethanol,ec,tfsi,methyl,shell,li];
+
+function inp(m,keys,blocks=''){
+  return '! '+keys+'\n%pal nprocs 4 end\n%maxcore 1500\n'+(blocks ? blocks+'\n':'')+
+    '* xyz '+m.charge+' '+m.mult+'\n'+m.xyz+'\n*\n';
+}
+function gjf(name,m,keys,tail=''){
+  return '%chk='+name+'.chk\n%mem=1GB\n%nprocshared=4\n#p B3LYP/Def2SVP em=gd3bj Int=UltraFine '+keys+
+    '\n\n'+name+'\n\n'+m.charge+' '+m.mult+'\n'+m.xyz+(tail?'\n\n'+tail:'')+'\n\n\n';
+}
+const ammonia = {charge:0,mult:1,xyz:'N 0 0 0.38\nH 0.94 0 0\nH -0.47 0.81406 0\nH -0.47 -0.81406 0'};
+const saddle = {...ammonia,xyz:ammonia.xyz.replace('0.38','0.02')};
+const neb = inp(ammonia,'r2SCAN-3c NEB-TS Freq','%neb\n  neb_end_xyzfile "product.xyz"\n  nimages 8\nend');
+const endpoint = '将起点的 N 的 z 改为 -0.38，保持氢顺序。分别预优化两端，再将末态存为 product.xyz（首行 4，次行 product），起点坐标填回输入。';
+const dlpno = inp(shell,'DLPNO-CCSD(T) TightPNO/2026 def2-TZVP def2-TZVP/C TightSCF SP');
+const goat = inp(ethanol,'SURFF GOAT');
+const cart = 'Opt=(Cartesian,MaxCycle=200) Freq';
+const screen = script(ms+'conformer_screen_to_g09.py')+'--smiles CCO --name ethanol --top-k 3 --device cuda';
+const hydrate = preopt+'--input shell.xyz --name hydrate --model mace-mp-small --device cuda --charge 1 --mult 1 --run-g09 --auto-heal --formchk';
+function recipe(id,title,tag,summary,whenOrca,whenG09,orcaInput,g09Input,maps,pitfalls,prep){
+  return {id,title,tag,summary,whenOrca,whenG09,orcaInput,g09Input,orcaCmd:oc(id),
+    g09Cmd:prep ? prep+'\n# 如需单独运行右栏示例，请另行执行下一行（去掉开头的 #）\n# '+gc(id) : gc(id),
+    keywordMappings:maps.map(([concept,orca,g09,note])=>({concept,orca,g09,note})),pitfalls};
+}
+const COMPARE_RECIPES = [
+  recipe('opt_freq','水的结构优化与频率验证','极小点','优化水分子的键长和键角，再检查三个振动模式。',
+    '快速获得低成本几何结构。','沿用 B3LYP 文献路线。',inp(water,'r2SCAN-3c Opt Freq'),gjf('opt_freq',water,'Opt Freq'),
+    [['优化','Opt','Opt','寻找驻点'],['振动','Freq','Freq','极小点应无虚频'],['方法','r2SCAN-3c','B3LYP/Def2SVP em=gd3bj','3c 自带基组和校正']],
+    ['正常结束后还要检查优化收敛。','出现小虚频时沿模式扰动结构，收紧优化阈值后复算。']),
+  recipe('sp_high','二水合锂的高精度单点能','结合能','固定同一几何，比较两种电子能计算的成本。',
+    '需要相关波函数参考值。','先用 DFT 估算趋势。',dlpno,gjf('sp_high',shell,'SP'),
+    [['单点','SP','SP','先优化，再固定坐标'],['相关处理','DLPNO-CCSD(T) TightPNO/2026','B3LYP em=gd3bj','两种近似精度不同'],['辅助基组','def2-TZVP/C','此路线无需','供相关拟合使用']],
+    ['在各自方法下分别算团簇、Li⁺ 和水，按 E簇 − E锂 − 2E水 求差。','明确片段是否保持簇内几何，并评估基组重叠误差。']),
+  recipe('solvation','Li⁺(EC) 的隐式溶剂响应','CPCM / SMD','用 ε=20、折射率 1.4 的示例介质比较极化响应。',
+    '用 %cpcm 扫描介电常数。','复用 SCRF 输入。',inp(ec,'PBE0 def2-TZVP CPCM Opt','%cpcm\n epsilon 20\n refrac 1.4\nend'),
+    gjf('solvation',ec,'Opt SCRF=(CPCM,Solvent=Generic,Read)','Eps=20.0\nEpsInf=1.96'),
+    [['静态介电','epsilon 20','Eps=20','仅为演示参数'],['光学响应','refrac 1.4','EpsInf=1.96','高频介电常数近似为折射率平方'],['改用水','SMD(Water)','SCRF=(SMD,Solvent=Water)','替换 CPCM 并删除自定义参数块']],
+    ['仅有 ε 不足以定义自定 SMD 溶剂。','比较溶剂效应时保持同一方法和基组，分别算气相和液相。']),
+  recipe('conformer','乙醇构象初筛与精修','GOAT','搜索羟基旋转构象，再按统一层级重新排序。',
+    '用内置力场直接搜索。','用 RDKit ETKDGv3 和 MACE 选 Top-K。',goat,gjf('conformer',ethanol,'Opt Freq'),
+    [['采样','SURFF GOAT','conformer_screen_to_g09.py','G09 负责精修'],['重排','r2SCAN-3c Opt Freq','Opt Freq','比较同一温度下的自由能']],
+    ['脚本生成多个 .gjf，逐个提交。右栏是单个构象的独立示例。','重原子 RMSD 可能合并仅氢取向不同的构象，检查二面角。'],screen),
+  recipe('ts_irc','氨的伞形翻转与 IRC','过渡态','由两端寻找鞍点，检查负频对应的位移。',
+    '已知两端用 NEB-TS，已知近似鞍点用 OptTS。','从近似平面结构出发，或提供两个端点。',neb,gjf('ts_irc',saddle,'Opt=(TS,CalcFC) Freq NoSymm'),
+    [['双端搜索','NEB-TS','Opt=QST2','QST2 需两组标题、电荷多重度和同序坐标'],['局部搜索','OptTS','Opt=(TS,CalcFC)','建议从可靠的初始 Hessian 开始'],['路径验证','IRC','IRC=(CalcFC,MaxPoints=30)','另起作业，用收敛鞍点替换坐标，沿正反方向跟踪']],
+    [endpoint,'必须恰有一个沿翻转方向的虚频，再优化 IRC 两端并核实构型。']),
+  recipe('spectroscopy','振动、核磁与电子光谱','IR / Raman','水的 IR 和 Raman 为主例，核磁与激发态单独提交。',
+    '需要 mapspc 展宽。','沿用 GaussView 振型分析。',inp(water,'B3LYP def2-SVP Opt Freq','%elprop\n Polar 1\nend'),gjf('spectroscopy',water,'Opt Freq=Raman'),
+    [['红外与拉曼','Freq + %elprop Polar 1 end','Freq=Raman','同时检查极化率导数'],['7Li / 19F','NMR','NMR=GIAO','分别换成 Li⁺(EC) 和 TFSI⁻，后者用弥散基组，并对各核种单独定标'],['TD-DFT','%tddft nroots 10 TDA false end','TD(NStates=10)','用优化后结构单独算垂直激发']],
+    ['水中没有 Li 或 F。计算屏蔽值后用参考物换算化学位移。','切换任务时移除原振动关键词和极化率块。']),
+  recipe('mlip_label','固定构型打能量与力标签','主动学习','以乙醇单帧为例，保留 MD 采样几何。',
+    '需要 .engrad 梯度。','已有 Force 日志处理链。',inp(ethanol,'B3LYP D3BJ def2-SVP EnGrad'),gjf('mlip_label',ethanol,'Force'),
+    [['导数','EnGrad','Force','力等于负梯度'],['转换','orca_to_extxyz.py','g09_logs_to_extxyz.py','检查 eV 与 eV/Å']],
+    ['不要先优化采样帧。','核对原子顺序、坐标系和能量基准，避免混合不同理论层级的标签。']),
+  recipe('explicit_solv','搭建锂离子第一水合壳','显式溶剂','给 Li⁺ 添加两个水分子，检查水氧朝向。',
+    '用 SURFF 与 SOLVATOR 自动布置水。','已有团簇时先用 MLIP 松弛。',inp(li,'SURFF ALPB(Water)','%solvator\n nsolv 2\nend'),gjf('explicit_solv',shell,cart),
+    [['加水','%solvator nsolv 2 end','预先组装 shell.xyz','首行写 7，次行写 shell，再复制右栏坐标'],['松弛','SURFF','MACE-MP-0 → Opt','含 Li 禁用 MACE-OFF23']],
+    ['脚本会提交 hydrate 作业。只想运行右栏时单独复制最后一行。','用 DFT 再优化并确认配位结构和虚频。'],hydrate)
+];
+
+const questions = [
+  {id:'start',prompt:'你最需要哪类结果？',options:[
+    {label:'几何与能量',detail:'已有初始构型',nextId:'energy'},
+    {label:'采样与训练',detail:'需要批量准备结构',nextId:'sampling'},
+    {label:'复现旧文献',detail:'已有 Gaussian 路线卡',resultId:'legacy'}]},
+  {id:'energy',prompt:'当前的计算重点是什么？',options:[
+    {label:'常规有机分子',detail:'确认极小点',resultId:'organic'},
+    {label:'锂电溶剂化',detail:'考察 Li⁺ 配位与介电响应',resultId:'battery'},
+    {label:'高精度结合能',detail:'对已有几何精算单点',resultId:'binding'}]},
+  {id:'sampling',prompt:'打算如何使用候选结构？',options:[
+    {label:'构象或溶剂壳',detail:'筛选低能候选',resultId:'ensemble'},
+    {label:'训练势函数',detail:'预优化与主动学习',resultId:'train'}]}
+];
+function result(software,title,reason,recommendedMethod,localCommand,...tips){
+  return {software,title,reason,recommendedMethod,localCommand,tips};
+}
+const DECISION_TREE = {questions,results:{
+  organic:result('orca','常规有机优化','复合方法适合快速筛查。','r2SCAN-3c Opt Freq',oc('opt_freq'),'替换水的坐标与电荷多重度。'),
+  battery:result('orca','锂电溶剂化团簇','可单独调节连续介质参数。','PBE0 def2-TZVP CPCM',oc('solvation'),'先比较多种配位构型。'),
+  binding:result('orca','精算结合能','用局域相关方法计算各片段。','DLPNO-CCSD(T) TightPNO/2026',oc('sp_high'),'片段和团簇使用相同阈值。'),
+  ensemble:result('orca','大规模构象与显式壳','内置力场可先排除高能构型。','SURFF GOAT / SOLVATOR',oc('conformer'),'显式加水改用 explicit_solv.inp。'),
+  legacy:result('g09','传统 G09 复现','可保留原有路线和检查点流程。','B3LYP/Def2SVP Opt Freq Int=UltraFine',gc('opt_freq'),'对齐文献基组、积分网格和溶剂。'),
+  train:result('linkage','MLIP 预优化与主动学习','GPU 先松弛初始结构，抽帧后补量化标签。','MACE → EnGrad / Force → wf3',gpu,'准备带两行文件头的 ethanol.xyz。','留出独立验证轨迹再微调。')
+}};
+
+  // 教学用节选，保留解析器所需的英文原始标志。数值仅供读谱练习。
+  function teachingLog(id, software, title, status, summary, body, notes) {
+    const orca = software === 'orca';
+    return {
+      id, software, title, status, summary: '教学模拟节选 · ' + summary,
+      filename: id + (orca ? '.out' : '.log'),
+      rawText: (orca ? '                         * O   R   C   A *\n Program Version 7.0.0'
+        : ' Entering Gaussian System, Link 0=g09\n Gaussian 09:  IA32W-G09RevD.01') + '\n' + body,
+      annotations: notes.map(([lineMatch, badge, title, detail, fix]) =>
+        ({ lineMatch, badge, title, detail, fix }))
+    };
+  }
+  const LOG_SAMPLES = [
+    teachingLog('orca_water', 'orca', '水分子优化与频率', 'pass', '三个振动模式均为正频率。', `|  1> ! r2SCAN-3c Opt Freq
+                         *** THE OPTIMIZATION HAS CONVERGED ***
+                         ***        HURRAY     ***
+ORBITAL ENERGIES
+ NO   OCC          E(Eh)            E(eV)
+  4   2.0000      -0.261000        -7.1022
+  5   0.0000       0.048000         1.3061
+
+FINAL SINGLE POINT ENERGY      -76.373512436
+VIBRATIONAL FREQUENCIES
+-----------------------
+   6:      1621.35 cm**-1
+   7:      3741.88 cm**-1
+   8:      3838.25 cm**-1
+
+Zero point energy                ...      0.020963 Eh
+Final Gibbs free energy          ...    -76.370742 Eh
+****ORCA TERMINATED NORMALLY****
+TOTAL RUN TIME: 0 days 0 hours 0 minutes 12 seconds 432 msec`, [
+      ['HURRAY', '优化', '几何已收敛', '几何梯度达到阈值。', '继续核对频率表和文件尾。'],
+      ['1621.35', '频率', '弯曲振动', '水是非线性三原子分子，扣除平移和转动后有三个模式。', '确认全部为正再作为极小点。'],
+      ['Final Gibbs free energy', '热化学', '吉布斯自由能', '该值已含零点能和热修正。', '比较前统一温度、压力和标准态，勿重复加零点能。']
+    ]),
+    teachingLog('orca_scf', 'orca', '电子迭代振荡', 'error', '达到迭代上限，当前能量不可用。', `|  1> ! B3LYP def2-SVP Opt
+ITER       Energy          Delta-E       Max-DP      RMS-DP
+ 124    -154.82300411    -1.756e-03    2.46e-02    1.21e-03
+ 125    -154.82123556     1.769e-03    2.49e-02    1.24e-03
+     SCF NOT CONVERGED AFTER 125 CYCLES
+ORCA finished by error termination in SCF
+[file orca_tools/qcmsg.cpp, line 394]: ... aborting the run`, [
+      ['SCF NOT CONVERGED', 'SCF', '密度仍在变化', '最后两步能量反向跳动，电子结构未收敛。', '先查原子碰撞和自旋，再加 SmartSCF 与 %scf MaxIter 300 end。'],
+      ['error termination in SCF', '中断', '优化尚未完成', '梯度依赖收敛的波函数。', '从上一个可靠几何重新提交。']
+    ]),
+    teachingLog('orca_mpi', 'orca', '并行子程序定位失败', 'error', '从作业目录裸调了主程序。', `|  1> ! r2SCAN-3c Opt
+|  2> %pal nprocs 4 end
+ERROR: For parallel runs ORCA has to be called with full pathname
+Calling Command: mpiexec -np 4 orca_scf_mpi.exe job.gbw job
+orca_scf_mpi.exe not found
+ORCA finished by error termination in SCF`, [
+      ['full pathname', '路径', '主程序需要绝对路径', '并行驱动需要定位同目录下的子程序。', String.raw`& 'D:\Professional\ORCA\orca.exe' job.inp > job.out`],
+      ['orca_scf_mpi.exe not found', 'MPI', '进程尚未启动', '故障发生于电子迭代之前。', '核对安装目录和 MS-MPI，勿用 mpiexec 再包一层。']
+    ]),
+    teachingLog('orca_ts', 'orca', '氨反转过渡态', 'warn', '恰有一个虚频，仍需核对振动方向与 IRC。', `|  1> ! r2SCAN-3c OptTS Freq
+             *** THE OPTIMIZATION HAS CONVERGED ***
+             ***        HURRAY     ***
+FINAL SINGLE POINT ENERGY      -56.535811204
+VIBRATIONAL FREQUENCIES
+-----------------------
+   6:      -901.43 cm**-1 ***imaginary mode***
+   7:      1643.52 cm**-1
+   8:      1643.56 cm**-1
+   9:      3516.19 cm**-1
+  10:      3651.38 cm**-1
+  11:      3651.41 cm**-1
+
+****ORCA TERMINATED NORMALLY****`, [
+      ['-901.43', '虚频', '一阶鞍点候选', '负号表示沿该模式的曲率为负。', '播放第 6 号模式，确认氮原子穿过三个氢所在的平面。'],
+      ['ORCA TERMINATED NORMALLY', '复核', '程序正常结束', '还需验证鞍点连接的两侧。', '双向跟踪 IRC 并分别优化端点。']
+    ]),
+    teachingLog('g09_water', 'g09', '水分子四项收敛', 'pass', '优化与频率步骤均正常结束。', ` #p B3LYP/6-31G(d) Int=UltraFine Opt Freq
+ SCF Done:  E(RB3LYP) =  -76.4089511234     A.U. after    8 cycles
+         Item               Value     Threshold  Converged?
+ Maximum Force            0.000012     0.000450     YES
+ RMS     Force            0.000008     0.000300     YES
+ Maximum Displacement     0.000082     0.001800     YES
+ RMS     Displacement     0.000043     0.001200     YES
+ Optimization completed.
+    -- Stationary point found.
+ Normal termination of Gaussian 09 at Tue Dec 22 11:23:04 2026.
+ Proceeding to internal job step number  2.
+ Alpha  occ. eigenvalues --  -20.55312  -1.04438  -0.54061  -0.38823  -0.29280
+ Alpha virt. eigenvalues --    0.06583   0.13749
+ Frequencies --   1662.1234              3791.0053              3902.1350
+ IR Inten    --     69.1294                 6.7031                33.1224
+ Zero-point correction=                           0.021313 (Hartree/Particle)
+ Sum of electronic and thermal Free Energies=           -76.405990
+ Normal termination of Gaussian 09 at Tue Dec 22 11:23:22 2026.`, [
+      ['Optimization completed.', '优化', '四项均为 YES', '最大值和均方根分别约束力与位移。', '检查第二步也正常结束。'],
+      ['Frequencies --', '极小点', '三个正频率', '未发现沿振动方向的负曲率。', '绘制 IR 时配对同列的 IR Inten。']
+    ]),
+    teachingLog('g09_formbx', 'g09', '溶剂壳扭转角失效', 'error', '内坐标变换在 L103 中断。', ` Berny optimization.
+ Step number   6 out of a maximum of  120
+ Tors failed for dihedral     3 -     2 -     1 -     5
+ FormBX had a problem.
+ Error termination via Lnk1e in D:\\Professional\\Gaussian\\G09W\\l103.exe at Tue Dec 22 12:03:00 2026.`, [
+      ['Tors failed', '几何', '二面角定义退化', '近共线的原子或松散配位会让二面角不稳定。', '查看最后有效构型中 3、2、1、5 号原子。'],
+      ['FormBX had a problem', 'L103', '内坐标变换失败', '继续沿用相同内坐标可能再次失败。', '改用 Opt=(Cartesian,MaxCycle=200) 重启。']
+    ]),
+    teachingLog('g09_scf', 'g09', 'L502 电子自洽失败', 'error', '不要把 SCF Done 一行单独当成成功标志。', ` Cycle 128  Pass 1  IDiag  1:
+ RMSDP=2.44D-04 MaxDP=1.18D-02 DE= 1.07D-04
+ >>>>>>>>>> Convergence criterion not met.
+ SCF Done:  E(UB3LYP) =  -39.8162142571     A.U. after  129 cycles
+ Convergence failure -- run terminated.
+ Error termination via Lnk1e in D:\\Professional\\Gaussian\\G09W\\l502.exe at Tue Dec 22 13:30:41 2026.`, [
+      ['Convergence criterion not met', 'SCF', '密度误差超限', '循环结束时仍未达到阈值。', '检查电荷、多重度与初猜。'],
+      ['Convergence failure', 'L502', '电子能量不可采信', '后续错误行否定了本轮自洽结果。', '加入 SCF=(XQC,MaxCycle=256) 后重算。']
+    ]),
+    teachingLog('g09_mem', 'g09', '32 位地址空间不足', 'error', '启动阶段已无法申请内存。', ` %nprocshared=4
+ %mem=4GB
+ Out-of-memory error in routine GetMem
+ galloc: could not allocate memory.
+ Error termination via Lnk1e in D:\\Professional\\Gaussian\\G09W\\l1.exe at Tue Dec 22 14:04:05 2026.`, [
+      ['%mem=4GB', '超限', '总内存请求过高', '本机 32 位进程的内存上限为 1500 MB。', '先改成 %mem=1000MB。'],
+      ['galloc', '分配失败', '可用地址空间不足', '增加物理内存无法解除进程位数限制。', '若仍失败，降至单核或迁移大任务到 ORCA。']
+    ])
+  ];
+
+  const TROUBLESHOOT_CARDS = [
+    ['mpi', 'orca', 'MPI 并行 路径', '找不到并行子程序', 'orca_scf_mpi.exe not found', '裸调主程序时无法定位同目录下的 MPI 模块。', ['在 ORCA 终端进入作业目录。', '让绝对路径启动的主程序自行调度 MPI。'], String.raw`& 'D:\Professional\ORCA\orca.exe' job.inp > job.out`],
+    ['maxcore', 'orca', '内存 maxcore PAL', '并行后内存迅速耗尽', 'Out of memory', '%maxcore 按每核计费，实际峰值还需留余量。', ['将核数乘每核 MB 控制在 10000 以内。', '四核各 1500 MB 的预计峰值约 7800 MB。'], '%pal nprocs 4 end\n%maxcore 1500'],
+    ['scf', 'orca', 'SCF 振荡 自洽', '能量来回跳动', 'SCF NOT CONVERGED', '初猜不佳或电子态接近会拖慢自洽。', ['先排查异常键长和自旋。', '换用 SmartSCF 并增加迭代次数。'], '! B3LYP def2-SVP SmartSCF\n%scf MaxIter 300 end'],
+    ['spin', 'orca', '宇称 自由基 CH3', '甲基自由基无法用单重态启动', 'Multiplicity', '中性 CH₃ 有 9 个电子，至少一个未成对。', ['按核电荷和减去总电荷计算电子数。', '让电子数与多重度减一同奇偶。'], '* xyzfile 0 2 methyl.xyz'],
+    ['anion', 'orca', '阴离子 TFSI 弥散', '阴离子结合能对基组敏感', 'Diffuse basis', '基函数空间过小可能限制电子云尾部。', ['给阴离子添加弥散函数。', '对复合物和片段统一计算级别。'], '! B3LYP ma-def2-TZVP TightSCF'],
+    ['aux', 'orca', 'DLPNO 辅助基组 MDCI', '相关计算缺少拟合基组', 'AuxC', '只指定了轨道基组，缺少相关拟合所需的 /C。', ['使用本机标准 MDCI 路线。', '补齐与轨道基组对应的 /C。'], '! DLPNO-CCSD(T) TightPNO/2026 def2-TZVP def2-TZVP/C'],
+    ['mem32', 'g09', '32位 内存 分配', 'G09 启动即退出', 'galloc', '内存请求超过可分配的连续地址空间。', ['把总内存降到 1000 MB。', '仍失败时改为单核并检查并发作业。'], '%mem=1000MB\n%nprocshared=1'],
+    ['eof', 'g09', '空行 读取 坐标', '输入读到一半中断', 'End of file', '编辑器可能裁掉了分隔行或文件尾空行。', ['检查路线卡、标题和坐标之间的空行。', '最后一个坐标后保留两个空行。'], '0 1\nO 0 0 0\nH 0.757 0 0.586\nH -0.757 0 0.586\n\n\n'],
+    ['formbx', 'g09', 'FormBX Tors 溶剂壳', '二面角失效', 'L103', '松散团簇中冗余内坐标可能退化。', ['检查最后可用结构。', '改用笛卡尔坐标优化。'], '#p B3LYP/Def2SVP Int=UltraFine Opt=(Cartesian,MaxCycle=200)'],
+    ['xqc', 'g09', 'SCF 收敛 电子', '电子自洽耗尽循环', 'L502', '常规迭代无法稳定密度。', ['核对初猜和电荷。', '启用 XQC 作为后备收敛算法。'], '#p B3LYP/Def2SVP Int=UltraFine SCF=(XQC,MaxCycle=256)'],
+    ['steps', 'g09', '优化 步数 网格', '优化达到步数上限', 'L9999', '若上文提示步数耗尽，常见原因有平坦势面和网格噪声。', ['检查末几步力与位移趋势。', '从合理结构重算初始力常数并细化网格。'], '#p B3LYP/Def2SVP Int=UltraFine Opt=(MaxCycle=150,CalcFC)'],
+    ['dll', 'g09', 'Windows 沙箱 DLL', '启动时系统 DLL 重定位失败', 'Illegal System DLL Relocation', '旧版 32 位程序可能受 AppContainer 限制。', ['在普通 PowerShell 中进入 ASCII 作业目录。', '确认环境变量和 Scratch 后运行。'], String.raw`& 'D:\Professional\Gaussian\G09W\g09.exe' job.gjf job.log`],
+    ['mace_li', 'linkage', 'MLIP 锂 MACE-OFF23', '含锂团簇预优化无法识别元素', 'Unsupported element', 'MACE-OFF23 元素集合不含 Li。', ['改用 MACE-MP-0 small。', '检查输出电荷和配位，再用量化方法复核。'], String.raw`& 'D:\Professional\AI4S-MLIP\.venv\Scripts\python.exe' 'C:\Users\34408\.gemini\config\skills\ai4s-mlip-g09-local\scripts\mlip_preopt_to_g09.py' --input li_ec.xyz --model mace-mp-small --charge 1 --mult 1`]
+  ].map(([id, software, labels, symptom, errorCode, rootCause, fixSteps, fixedSnippet]) =>
+    ({ id, software, tags: labels.split(' '), symptom, errorCode, rootCause, fixSteps, fixedSnippet }));
+
+const ir = b => exe('orca_mapspc')+b+'.out IR -x0400 -x14000 -w15';
+const first = inp(water,'r2SCAN-3c Opt Freq');
+const waterJob = gjf('water',water,'Opt Freq');
+function level(number,checkId,software,category,title,scenario,goal,starterCode,solution,h1,h2,explanation,expectedCmdHint=''){
+  return {id:'L'+number,number,checkId,software,category,difficulty:number<=3?'入门':number<=8?'进阶':'综合',
+    type:expectedCmdHint?'terminal_cmd':'input_fix',title,scenario,goal,starterCode,solution,hints:[h1,h2],explanation,expectedCmdHint};
+}
+const CHALLENGES = [
+  level(1,'orca_first_opt','orca','资源','水的首次优化','四核作业超限，输出前缀还有空格。','保留 r2SCAN-3c Opt Freq，修复预算和路径。',
+    first.replace('1500','4000\n%base "bad job"'),first,'每核预算要乘 4。','删除 %base 行并保存为 water.inp。','默认沿用输入文件名，四核各 1500 MB 峰值约 7800 MB。'),
+  level(2,'orca_mpi_cmd','orca','终端','启动并行作业','water.inp 已有 %pal，却找不到 orca_scf_mpi.exe。','调用主程序并保存输出。',
+    'orca.exe water.inp > water.out',oc('water'),'用 & 调用带引号的完整路径。','让主程序调度 MS-MPI。','ORCA 据此定位同目录下的并行模块。','orca.exe 全路径和输出重定向'),
+  level(3,'parity_trap','orca','电子态','核对三种电子态','有人把 Li⁺ 写成 1 2、CH₃• 写成 0 1，还给 TFSI⁻ 选了双重态。','口算前两者，提交修好的 TFSI⁻ 输入。',
+    inp({...tfsi,mult:2},'PBE0 def2-TZVP Opt'),inp(tfsi,'PBE0 ma-def2-TZVP Opt'),
+    '核电荷之和减总电荷与多重度减一同奇偶。','阴离子需要弥散函数。','Li⁺ 有 2 个电子，写 1 1。CH₃• 有 9 个，写 0 2。TFSI⁻ 有 138 个，写 -1 1。'),
+  level(4,'orca_smartscf','orca','收敛','稳定自洽迭代','甲基自由基在默认步数内未收敛。','更换求解器并增加迭代次数。',
+    inp(methyl,'PBE0 def2-SVP'),inp(methyl,'PBE0 def2-SVP SmartSCF','%scf MaxIter 300 end'),
+    '在 ! 行加 SmartSCF。','在 %scf 块设置 MaxIter。','若仍振荡，检查初猜与自旋态，不要直接取最后一次能量。'),
+  level(5,'orca_dlpno_2026','orca','单点','精修结合能','旧阈值、缺辅助基组，四核预算超标。','用 2026 紧阈值计算单点。',
+    inp(shell,'DLPNO-CCSD(T) NormalPNO def2-TZVP SP').replace('1500','3500'),dlpno,
+    '选择 TightPNO/2026。','补 def2-TZVP/C，四核各用 1500 MB。','/C 用于相关拟合，标准 MDCI 即可执行。'),
+  level(6,'orca_goat_surff','orca','采样','离线寻找乙醇构象','原输入选择了 xTB 路线。','改用内置力场。',inp(ethanol,'XTB2 GOAT'),goat,
+    '保留 GOAT。','将方法换成 SURFF。','筛出的候选还要统一做量化精修。'),
+  level(7,'g09_32bit_mem','g09','资源','修复截断的输入','G09W 启动失败，编辑器还裁掉了空行。','修复内存、网格与文件尾。',
+    waterJob.replace('1GB','4GB').replace('Int=UltraFine ','').trimEnd(),waterJob,
+    '总内存改成 1GB。','加 Int=UltraFine，坐标后留两整行空白。','32 位进程有地址空间限制，网格也会影响力与频率。'),
+  level(8,'g09_formbx','g09','收敛','绕开 FormBX','水合锂优化时 L103 报 Tors failed。','改为笛卡尔优化并允许 200 步。',
+    gjf('shell',shell,'Opt Freq'),gjf('shell',shell,cart),'检查水分子有无重叠。','Cartesian 和 MaxCycle 放在同一对括号内。','弱配位下二面角容易失效，笛卡尔坐标可避开该问题。'),
+  level(9,'g09_cmd_formchk','g09','终端','导出检查点','water.gjf 指定了 %chk=water.chk。','先运行，再转成 .fchk。',
+    gc('water'),gc('water')+'\n'+format('water'),'第一行指定输入和日志。','确认正常结束后运行 formchk.exe。','formchk 读取二进制 .chk，不能直接转换日志。','g09.exe 与 formchk.exe 各一行'),
+  level(10,'postproc_mapspc','linkage','光谱','展宽并核验红外谱','water.out 已有 IR 强度，原命令选错谱种。','生成红外曲线并解析原始输出。',
+    exe('orca_mapspc')+'water.out ABS',ir('water')+'\n'+script(os+'parse_orca7_out.py')+'water.out',
+    '选择 IR，范围 400–4000 cm⁻¹。','第二行用专用解释器运行解析脚本。','看 normal_termination、优化与虚频，再导入 Origin。','orca_mapspc.exe IR 和 parse_orca7_out.py'),
+  level(11,'mlip_to_g09','linkage','预优化','用 GPU 准备输入','ethanol.xyz 已带文件头，系统 Python 找不到 MACE。','切换到本机虚拟环境，指定 CUDA。',
+    'python mlip_preopt_to_g09.py --input ethanol.xyz',gpu,'解释器在 AI4S-MLIP 的 .venv 下。','脚本也用全路径，加 --device cuda。','中性乙醇可用 MACE-OFF23。脚本默认只生成输入，检查后再提交。','虚拟环境 python.exe + mlip_preopt_to_g09.py'),
+  level(12,'ts_neb_verify','orca','反应','验证氨翻转过渡态',endpoint,'把普通优化改为 NEB-TS 并计算频率。',
+    inp(ammonia,'r2SCAN-3c Opt'),neb,'在 %neb 块指定 neb_end_xyzfile。','设 nimages 8，在 ! 行加入 Freq。','检查唯一虚频的振型，用双向 IRC 确认连接的两个极小点。')
+];
+
+function tool(id,software,targetApp,purpose,commandTemplate,interactiveSteps,outputFiles){
+  return {id,software,tool:id+(id.endsWith('extxyz')?'.py':'.exe'),targetApp,purpose,commandTemplate,interactiveSteps,outputFiles};
+}
+const POSTPROC_TOOLS = [
+  tool('orca_plot','orca','VESTA / Blender','静电势着色',exe('orca_plot')+'{base}.gbw -i',
+    ['依次选电子密度和 ESP，用相同范围、点数输出 Gaussian Cube。','在 VESTA 建密度等值面（可从 0.001 开始），在 Surface coloring 导入 ESP。'],['{base}.eldens.cube','{base}.esp.cube']),
+  tool('orca_mapspc','orca','Origin 2022','展宽 IR、Raman 或 UV-Vis',
+    [ir('{base}'),exe('orca_mapspc')+'{base}.out Raman -x0100 -x13500 -w15',exe('orca_mapspc')+'{base}.out ABS -eV -x02 -x18 -w0.3'].join('\n'),
+    ['按输出中存在的谱种只选对应一行。','将相应 .dat 作为两列 XY 导入，前两种横轴为 cm⁻¹，ABS 示例为 eV。'],['{base}.out.ir.dat','{base}.out.raman.dat','{base}.out.abs.dat']),
+  tool('orca_2json','orca','Python / MATLAB','提取波函数数据',exe('orca_2json')+'{base}.gbw',['检查 JSON 字段与单位。','MATLAB 用 jsondecode(fileread(文件名)) 读取。'],['{base}.json']),
+  tool('orca_2mkl','orca','Multiwfn / Avogadro','查看分子轨道',exe('orca_2mkl')+'{base} -molden',['传入不带 .gbw 的前缀。','打开 Molden 文件，核对轨道占据数。'],['{base}.molden.input']),
+  tool('orca_2aim','orca','Multiwfn','准备 QTAIM / IGMH 波函数',exe('orca_2aim')+'{base}',['用 .gbw 的前缀运行。','在 Multiwfn 检查电子数后分析临界点。'],['{base}.wfx']),
+  tool('formchk','g09','GaussView / VESTA','格式化检查点',format('{base}'),['确认 .chk 来自目标作业。','GaussView 打开 .fchk，另用 cubegen 生成 VESTA 所需网格。'],['{base}.fchk']),
+  ...['orca','g09'].map(source=>{
+    const isOrca = source==='orca';
+    const id = isOrca?'orca_to_extxyz':'g09_logs_to_extxyz';
+    return tool(id,'linkage','MACE','转换 '+source+' 的能量与力标签',script((isOrca?os:ms)+id+'.py')+
+      '--inputs {base}.'+(isOrca?'engrad':'log')+' --output {base}.extxyz',
+      [isOrca?'准备 EnGrad 的 .engrad 和同名 .xyz。':'确认 Force 日志包含力表。','抽查 eV、eV/Å 和力的方向，避免重复翻转梯度。'],['{base}.extxyz']);
+  })
+];
+
+// PDF 阅读器物理页码，来自 7.0.0 手册书签。
+const fallback='C:\\Users\\34408\\AppData\\Local\\Programs\\Python\\Python312\\python.exe';
+const code=`print(__import__('pymupdf').open(r'${pdf}')[{index}].get_text())`;
+META.manualCommandTemplate=`$reader = '${py}'\n& $reader -c "raise SystemExit(0 if __import__('importlib.util',fromlist=['util']).find_spec('pymupdf') else 1)"\nif ($LASTEXITCODE -ne 0) { $reader = '${fallback}' }\n& $reader -X utf8 -c "${code}"`;
+const MANUAL_INDEX = [
+  [11,'ORCA 7.0 新特性'],[23,'运行 ORCA'],[24,'水分子入门'],[30,'排查计算失败'],[41,'输入文件'],
+  [47,'坐标输入'],[58,'内存管理'],[59,'并行计算'],[65,'SCF 自洽场'],[90,'基组'],[145,'基组重叠误差'],
+  [163,'隐式溶剂'],[296,'密度泛函'],[343,'SURFF 力场'],[351,'3c 复合方法'],[394,'MDCI 耦合簇与 CI'],
+  [717,'几何优化'],[748,'过渡态搜索'],[756,'NEB 路径'],[774,'DHS'],[780,'IRC'],[788,'振动频率'],
+  [794,'热化学'],[809,'GOAT 构象搜索'],[822,'SOLVATOR 显式溶剂'],[945,'TD-DFT'],[1121,'振动光谱'],
+  [1156,'核磁共振'],[1367,'分子动力学'],[1515,'轨道和密度绘图'],[1525,'orca_mapspc'],[1616,'orca_2json']
+].map(([page,title])=>{
+  const command = META.manualCommandTemplate.replace('{index}', String(page-1));
+  return {title,page,command};
+});
+
+const QCLabData = {META,ENV_CARDS,DECISION_TREE,MOLECULE_PRESETS,COMPARE_RECIPES,CHALLENGES,
+  LOG_SAMPLES,POSTPROC_TOOLS,TROUBLESHOOT_CARDS,MANUAL_INDEX};
+if (typeof globalThis !== 'undefined') globalThis.QCLabData = QCLabData;
+if (typeof module !== 'undefined' && module.exports) module.exports = QCLabData;
+})();
+
+
+;
+;(function () {
+  'use strict';
+  const orca = 'D:\\Professional\\ORCA';
+  const gaussian = 'D:\\Professional\\Gaussian\\G09W';
+  const python = 'D:\\Professional\\AI4S-MLIP\\.venv\\Scripts\\python.exe';
+  const skills = 'C:\\Users\\34408\\.gemini\\config\\skills';
+  const runner = skills + '\\orca-7-local\\scripts\\run_orca7.ps1';
+  const external = skills + '\\ai4s-mlip-g09-local\\scripts\\g09_external_mace.cmd';
+  const isG09 = s => /^(g09|gaussian)/i.test(s);
+  const clean = s => String(s ?? '').replace(/\r\n?/g, '\n');
+  const positive = n => Number.isSafeInteger(n) && n > 0;
+  const ATOMIC_NUMBERS = Object.freeze(Object.fromEntries(
+    ('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr ' +
+     'Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn')
+      .split(' ').map((s,i) => [s,i+1])));
+  const nonMetals = new Set('H He B C N O F Ne Si P S Cl Ar Ge As Se Br Kr Sb Te I Xe Po At Rn'.split(' '));
+  const off = new Set('H C N O F P S Cl Br I'.split(' '));
+
+  function parseGeometry(xyzText) {
+    const lines = clean(xyzText).trim().split('\n');
+    const count = /^\d+\s*$/.test(lines[0]) ? Number(lines[0]) : null;
+    const atoms = [], errors = [], unknown = new Set();
+    let totalZ = 0;
+    for (let i = count === null ? 0 : 2; i < lines.length; i++) {
+      if (!lines[i].trim()) continue;
+      const [name,...xyz] = lines[i].trim().split(/\s+/);
+      const symbol = name[0].toUpperCase() + name.slice(1).toLowerCase();
+      const z = ATOMIC_NUMBERS[symbol];
+      if (!z) {
+        unknown.add(symbol);
+        errors.push(`第 ${i+1} 行未知元素 ${name}`);
+        continue;
+      }
+      const [x,y,zCoord] = xyz.map(v => Number(v.replace(/[dD]/,'E')));
+      if (xyz.length !== 3 || ![x,y,zCoord].every(Number.isFinite) || xyz.some(v => /0[xbo]/i.test(v))) {
+        errors.push(`第 ${i+1} 行需要三个有限坐标`);
+        continue;
+      }
+      atoms.push({ symbol,z,x,y,zCoord });
+      totalZ += z;
+    }
+    if (!atoms.length) errors.push('没有有效原子');
+    if (count !== null && count !== atoms.length) errors.push('XYZ 原子数与声明不符');
+    return { atoms, totalZ, atomCount: atoms.length, hasMetal: atoms.some(a => !nonMetals.has(a.symbol)),
+      hasUnsupportedMaceOff: !!unknown.size || atoms.some(a => !off.has(a.symbol)), unknownSymbols:[...unknown], errors };
+  }
+
+  function checkElectronParity({totalZ, charge, mult}) {
+    const electrons = Number(totalZ) - Number(charge);
+    const physical = [totalZ,charge].every(n => n != null && String(n).trim() && Number.isSafeInteger(+n))
+      && totalZ >= 0 && Number.isSafeInteger(electrons) && electrons >= 0;
+    const expectedParity = Number.isInteger(electrons) ? Math.abs(electrons % 2) : null;
+    const suggestedMults = physical ? [1,3,5,7].map(n => n + expectedParity).filter(n => n <= electrons+1) : [];
+    const valid = physical && positive(+mult) && electrons >= mult-1 && (mult-1)%2 === expectedParity;
+    return {valid,electrons,expectedParity,suggestedMults,message: valid ? '电子数与自旋多重度匹配' :
+      physical ? `${electrons} 个电子，请核对电荷并选用多重度 ${suggestedMults.join('、')} 等` : '请核对总核电荷与整数电荷'};
+  }
+
+  function calculateMemoryBudget({software,nprocs,maxcoreMB,g09MemMB}) {
+    const g = isG09(software);
+    const nominalMB = g ? +g09MemMB : nprocs * maxcoreMB;
+    const peakMB = g ? nominalMB : Math.round(nominalMB * 1.3);
+    const invalid = !Number.isFinite(nominalMB) || nominalMB <= 0 || (!g && (!positive(+nprocs) || !positive(+maxcoreMB)));
+    const level = invalid || nominalMB > (g ? 1500 : 12000) ? 'danger' : nominalMB > (g ? 1200 : 10000) ? 'warn' : 'safe';
+    return {nominalMB,peakMB,level};
+  }
+
+  const diffuse = /(?:\b(?:ma-|a)def2-|\bdef2-\w+D\b|aug-|[+]+\w*G)/i;
+  const grid = /\bint(?:egral)?\s*=?\s*\(?\s*(?:grid\s*=\s*)?ultrafine(?:grid)?\b/i;
+  const unsafe = s => /[^\x21-\x7e]|[;&|'"<>`$]/.test(s);
+  function gaussianMemory(s) {
+    const m = s.match(/^(\d+(?:\.\d+)?)\s*([kmgt]?)([bw]?)$/i);
+    if (!m) return NaN;
+    return +m[1] * 1024 ** (' kmgt'.indexOf(m[2].toLowerCase() || ' ') - 2) * (/b/i.test(m[3]) ? 1 : 8);
+  }
+
+  const correlationBasis = /(?:^|\s)[\w+*()\-]+\/C(?=\s|$)/i;
+  function validBases(src) {
+    return Array.from(src.matchAll(/^[ \t]*%base\b(.*)$/gim), m => m[1].trim()).every(value => {
+      const prefix = value.replace(/^(["'])(.*)\1$/, '$2');
+      return prefix && !unsafe(prefix);
+    });
+  }
+
+  function lintInput({software,text,jobName='',xyzOverride}) {
+    const g = isG09(software), raw = clean(text);
+    const src = g ? raw.replace(/!.*$/gm,'') : raw.replace(/#.*$/gm,'');
+    const errors = [], warnings = [];
+    function issue(code,title,fixHint,warn=false,detail=title) {
+      (warn ? warnings : errors).push({code,title,detail,fixHint,severity:warn?'warning':'error'});
+    }
+    // The first newline terminates the coordinate line itself.
+    const trailingBlankLines = Math.max(0,(raw.slice(raw.trimEnd().length).match(/\n/g)||[]).length - 1);
+    for (const directive of g ? ['mem','nprocshared'] : ['maxcore','pal']) {
+      if ((src.match(new RegExp('%'+directive+'\\b','gi')) || []).length>1)
+        issue('DUPLICATE','重复设置 %'+directive,'每个作业只保留一份资源设置，多个作业请分开检查');
+    }
+    let nprocs=1, memMB=null, maxcoreMB=null, route='', qm, coords, file, allCheck=false;
+    if (g) {
+      const [header,title,molecule=''] = src.trimEnd().split(/\n[ \t]*\n/,3);
+      const first = header.split('\n');
+      const link0 = [];
+      while (first.length && /^\s*%/.test(first[0])) link0.push(first.shift());
+      const directives = link0.join('\n');
+      const mem = directives.match(/^[ \t]*%mem[ \t]*=([^\n]*)/im);
+      if (mem) memMB = gaussianMemory(mem[1].trim());
+      else issue('MEM_MISSING','缺少有效 %mem','建议 %mem=1GB',!/%mem\b/i.test(src));
+      nprocs = Number(directives.match(/^\s*%nproc(?:shared)?\s*=(.*)$/im)?.[1] ?? 1);
+      const chargeLine = /^\s*([+-]?\d+)\s+([+-]?\d+)\s*$/;
+      if (/^\s*#/.test(first[0]) && !first.some(line=>chargeLine.test(line) || /^\s*%/.test(line)))
+        route = first.join(' ').replace(/^\s*#(?:[pnt]\b)?/i,'').trim();
+      if (!route) issue('ROUTE','缺少路线卡','使用 #p 方法/基组 Opt Freq');
+      if (route && !/\b(?:[ru]?hf|[ru]?mp[234]|ccsd|external|am1|pm[36])\b/i.test(route) && !grid.test(route))
+        issue('GRID','DFT 缺少 Int=UltraFine','添加 Int=UltraFine',true);
+      const checkpoint = route.match(/\bgeom\s*=\s*\(?\s*(allcheck|check(?:point)?)\b/i);
+      allCheck = /^allcheck$/i.test(checkpoint?.[1]);
+      if (!allCheck) {
+        if (!title?.trim() || title.split('\n').some(line=>chargeLine.test(line)))
+          issue('TITLE','标题缺失或段落分隔错误','路线卡、标题和电荷多重度之间各留一个空行');
+        const [chargeRow,...geometry] = molecule.split('\n');
+        qm = chargeRow.match(chargeLine);
+        coords = checkpoint ? xyzOverride || undefined : geometry.join('\n');
+        if (checkpoint && geometry.length) issue('GEOMETRY','Geom=Check 不需要坐标','在电荷多重度后留空行');
+      }
+      file = directives.match(/^[ \t]*%chk[ \t]*=(.*)$/im)?.[1].trim();
+      if (trailingBlankLines < 2) issue('BLANK_LINES','文件末尾不足两个空行','最后一个坐标后保留三个换行符');
+    } else {
+      route = (src.match(/^[ \t]*!.+$/gm)||[]).map(x=>x.replace(/^\s*!/,'')).join(' ').trim();
+      if (!route) issue('KEYWORDS','缺少 ! 关键词行','添加 ! r2SCAN-3c Opt Freq');
+      if (/%solvator\b/i.test(src) || /\bSOLVATOR\b/i.test(route)) {
+        const block = src.match(/%solvator\b([^%!*]*?)\bend\b/i);
+        if (!block) issue('SOLVATOR_BLOCK','缺少完整的 %solvator 块','添加 %solvator nsolv 10 end');
+        if (!/(?:^|\s)ALPB\([^()\s]+\)(?=\s|$)/i.test(route) &&
+            !/\bSolventFile\s+"[^"\n]+\.xyz"/i.test(block?.[1] || ''))
+          issue('SOLVATOR_SOURCE','缺少显式溶剂来源','添加 ALPB(Water) 或在 %solvator 中指定 SolventFile "solvent.xyz"');
+      }
+      const pal = src.match(/%pal\b([^%!*]*?)\bend\b/i);
+      nprocs = /%pal\b/i.test(src) ? Number(pal?.[1].match(/\bnprocs\s+(\S+)/i)?.[1]) :
+        Number(route.match(/\bpal(\d+)\b/i)?.[1] ?? 1);
+      maxcoreMB = /%maxcore\b/i.test(src) ? Number(src.match(/%maxcore[ \t]+(\S+)/i)?.[1]) : 1024;
+      if (!/%maxcore\b/i.test(src)) issue('MAXCORE','未指定 %maxcore','按脚本默认 1024 MB/core 估算',true);
+      qm = src.match(/^[ \t]*\*\s*xyz(file)?[ \t]+([+-]?\d+)[ \t]+([+-]?\d+)(.*)$/im);
+      if (qm?.[1]) {
+        file = qm[4].trim().replace(/^["']|["']$/g,'');
+        if (!file) issue('XYZFILE','缺少外部坐标文件','在 xyzfile 行指定文件名');
+        coords = xyzOverride || undefined;
+      } else if (qm) {
+        const block = src.slice(qm.index+qm[0].length).match(/^([\s\S]*?)^[ \t]*\*[ \t]*$/m);
+        if (!block || qm[4].trim()) issue('XYZ_BLOCK','坐标块格式错误','用单独的 * 行结束坐标块');
+        coords = block?.[1];
+      }
+      if (/DLPNO-CCSD\(T\)/i.test(route) && !correlationBasis.test(route))
+        issue('AUX','缺少 /C 辅助基组','添加 def2-TZVP/C',true);
+    }
+    const endpoint = src.match(/\bneb_end_xyzfile\s+"([^"]+)"/i)?.[1];
+    if ((!g && !validBases(src)) || [jobName,file,endpoint].some(v => v && unsafe(v))) issue('PATH','路径包含空格、非 ASCII 或特殊字符','使用简短 ASCII 无空格路径');
+    if (!positive(nprocs)) issue('NPROCS','核数无效','设置正整数核数');
+    if ((g && memMB !== null) || (!g && positive(nprocs))) {
+      const b = calculateMemoryBudget({software,nprocs,maxcoreMB,g09MemMB:memMB});
+      if (b.level !== 'safe') issue('MEMORY',g?'G09W 内存警戒或超过 1500 MB 硬上限':'ORCA 内存预算异常',
+        g?'改用 %mem=1GB':'建议 4 核 × 1500 MB，标称不超过 10000 MB',b.level==='warn',`标称 ${b.nominalMB} MB，峰值约 ${b.peakMB} MB`);
+    }
+    const charge = qm ? +qm[g?1:2] : null, mult = qm ? +qm[g?2:3] : null;
+    if (!allCheck && (!qm || !positive(mult))) issue('CHARGE_MULT','缺少有效电荷与多重度',g?'添加电荷和多重度行':'使用 * xyz q m 或 * xyzfile q m file.xyz');
+    if (qm && coords !== undefined) {
+      const geo = parseGeometry(coords);
+      if (geo.errors.length) issue('GEOMETRY','坐标无效','检查元素与 XYZ 坐标',false,geo.errors.join('；'));
+      else {
+        const parity = checkElectronParity({totalZ:geo.totalZ,charge,mult});
+        if (!parity.valid) issue('PARITY','电子宇称错误',parity.message);
+      }
+    }
+    if (charge < 0 && !diffuse.test(route)) issue('DIFFUSE','阴离子缺少弥散函数',g?'使用含 + 的基组':'使用 ma-def2-TZVP 或 def2-TZVPD',true);
+    const keywords = route ? route.split(/\s+/) : [];
+    return {software,valid:!errors.length,score:Math.max(0,100-errors.length*25-warnings.length*5),errors,warnings,
+      parsed:{nprocs,memMB,maxcoreMB,charge,mult,keywords,trailingBlankLines}};
+  }
+
+  function geometryText(xyz) {
+    const lines = clean(xyz).trim().split('\n');
+    return /^\d+\s*$/.test(lines[0]) && !parseGeometry(xyz).errors.length ? lines.slice(2).join('\n') : lines.join('\n');
+  }
+  const taskKey = t => (t || 'opt_freq').toLowerCase().replace(/[\s_+-]/g,'');
+  const words = parts => parts.filter(Boolean).join(' ');
+  const optional = s => /^none$/i.test(s) ? '' : s;
+  function generated(software,text,commands,c) {
+    const lint = lintInput({software,text,jobName:c.jobName,xyzOverride:c.xyzText});
+    if (lint.errors.some(e=>e.code==='PATH')) commands = [];
+    return {text,input:text,commands,command:commands[0],lint,validation:[...lint.errors,...lint.warnings]};
+  }
+  function generateOrcaInput(c={}) {
+    const {jobName:j='job',nprocs=4,maxcore=1500,charge=0,mult=1,extraKeywords=[]} = c;
+    const key = taskKey(c.taskType);
+    const task = ({optfreq:'Opt Freq',nebts:'NEB-TS Freq',nebtsfreq:'NEB-TS Freq',opttsfreq:'OptTS Freq',optts:'OptTS',
+      tddft:'',nmr:'NMR',engrad:'EnGrad',goat:'GOAT'})[key] ?? c.taskType;
+    const method = c.method || (/^(goat|solvator|docker)$/.test(key)?'SURFF':'r2SCAN-3c');
+    const tags = key==='solvator'
+      ? ['SURFF',`ALPB(${c.solvatorSolvent || c.solventName || 'Water'})`,...extraKeywords]
+      : [method,optional(c.basis),optional(c.auxBasis),optional(c.dispersion),task,...extraKeywords];
+    const blocks = [`%pal nprocs ${nprocs} end`,`%maxcore ${maxcore}`];
+    const model = optional(c.solventModel);
+    if (model && key!=='solvator') {
+      const name = c.solventName || 'Water';
+      if (/smd/i.test(model)) {
+        tags.push('CPCM');
+        blocks.push(`%cpcm\n  smd true\n  SMDsolvent "${name}"\nend`);
+      }
+      else if (/custom/i.test(model+name) || c.customEps && !c.solventName) {
+        tags.push('CPCM');
+        blocks.push(`%cpcm\n  epsilon ${c.customEps ?? 20}\n  refrac ${c.customRefrac ?? 1.33}\nend`);
+      } else tags.push(`CPCM(${name})`);
+    }
+    if (key.startsWith('neb')) blocks.push(`%neb\n  NEB_END_XYZFILE "${c.nebEndFile || 'product.xyz'}"\n  NImages ${c.nebImages ?? 8}\nend`);
+    if (key==='solvator') blocks.push(`%solvator\n  nsolv ${c.nsolv ?? 10}\nend`);
+    if (key==='tddft') blocks.push(`%tddft\n  nroots ${c.tddftRoots ?? 10}\nend`);
+    if (key==='nmr' && c.nmrNuclei) {
+      const nuclei = String(c.nmrNuclei).split(/[,\s]+/).filter(Boolean).map(n=>`  Nuclei = all ${n.replace(/^\d+/,'')} { shift }`);
+      blocks.push(['%eprnmr',...nuclei,'end'].join('\n'));
+    }
+    const coords = c.coordMode==='xyzfile' ? `* xyzfile ${charge} ${mult} ${c.xyzFile || j+'.xyz'}` :
+      `* xyz ${charge} ${mult}\n${geometryText(c.xyzText)}\n*`;
+    const text = ['! '+words(tags),...blocks,'',coords,''].join('\n');
+    return generated('orca',text,[`& '${orca}\\orca.exe' ${j}.inp > ${j}.out`,
+      `powershell -NoProfile -ExecutionPolicy Bypass -File '${runner}' -InputFile ${j}.inp`],c);
+  }
+
+  function generateG09Input(c={}) {
+    const {jobName:j='job',method='B3LYP',basis='6-31G(d)',nprocs=4,memMB=1000,charge=0,mult=1,extraKeywords=[]} = c;
+    const key = taskKey(c.taskType);
+    const opt = c.useExternalMace ? 'Opt=(NoMicro,MaxCycle=100)' : c.cartesianOpt ? 'Opt=(Cartesian,MaxCycle=200)' : 'Opt';
+    const task = ({optfreq:opt+' Freq',opt,optts:'Opt=(TS,CalcFC)',opttsfreq:'Opt=(TS,CalcFC) Freq',
+      tddft:'TD',force:'Force'})[key] ?? c.taskType;
+    const d = optional(c.dispersion), model = optional(c.solventModel), int = optional(c.intGrid ?? 'UltraFine');
+    const route = words(['#p', c.useExternalMace ? `External="${external}"` : method+(basis?'/'+basis.replace(/^def2-/i,'Def2'):''),
+      task, !c.useExternalMace && d && (d.includes('=')?d:'em='+d.replace(/^d3/i,'gd3')),
+      !c.useExternalMace && int && (int.includes('=')?int:'Int='+int),
+      model && `SCRF=(${model},Solvent=${c.solventName || 'Water'})`,...extraKeywords]);
+    const text = `%chk=${j}.chk\n%mem=${memMB}MB\n%nprocshared=${nprocs}\n${route}\n\n${j}\n\n${charge} ${mult}\n${geometryText(c.xyzText)}\n\n\n`;
+    return generated('g09',text,[`& '${gaussian}\\g09.exe' ${j}.gjf ${j}.log`,
+      `& '${gaussian}\\formchk.exe' ${j}.chk ${j}.fchk`],c);
+  }
+
+  function buildManualLookupCommand(pageNumber) {
+    const n = Number(pageNumber);
+    if (!positive(n) || n>1834) throw new RangeError('页码应为 1–1834');
+    const data = globalThis.QCLabData || require('../content/qc-data.js');
+    return data.META.manualCommandTemplate.replace('{index}', String(n-1));
+  }
+
+  const base = s => (s || '').split(/[\\/]/).pop();
+  const lower = s => (s || '').replace(/\//g,'\\').toLowerCase();
+  const stem = s => base(s).replace(/\.[^.]+$/,'');
+  const helpers = {orca_mapspc:'.dat',orca_plot:'.cube',orca_2json:'.json',orca_2mkl:'.molden.input',orca_2aim:'.wfx'};
+  const scripts = ['mlip_preopt_to_g09','conformer_screen_to_g09','orca_to_extxyz','g09_logs_to_extxyz','doctor_workflows'];
+  function commandParts(line) {
+    const invoked = line.trim().startsWith('&');
+    const tokens = line.trim().replace(/^&\s*/,'').match(/"[^"]*"|'[^']*'|[<>]|[^\s<>]+/g) || [];
+    const args = tokens.map(s=>s.replace(/^(['"])(.*)\1$/,'$2'));
+    const exe = args.shift() || '';
+    if (/^(powershell|pwsh)(\.exe)?$/i.test(base(exe))) {
+      const pos = args.findIndex(a=>/^-file$/i.test(a));
+      if (pos>=0) args.splice(0,pos+1);
+    }
+    const host = /^(python(?:3(?:\.\d+)?)?|py|powershell|pwsh)(\.exe)?$/i.test(base(exe));
+    const path = host ? args.shift() || '' : exe;
+    const tool = base(path).toLowerCase().replace(/\.(exe|py|ps1)$/,'');
+    const after = flag => {
+      const i = args.findIndex(a=>lower(a)===lower(flag));
+      return i < 0 ? undefined : args[i+1];
+    };
+    return {line,exe,path,tool,args,after,callable:invoked || !/^['"]/.test(tokens[0])};
+  }
+
+  const fileKey = name => lower(name).replace(/^(\.\\)+/,'');
+  function mlipSource(args) {
+    const flags = args.filter(a=>/^--(input|smiles)(=|$)/.test(a));
+    if (flags.length!==1) return null;
+    const flag = flags[0], key = flag.split('=')[0];
+    const value = flag===key ? args[args.indexOf(flag)+1] : flag.slice(key.length+1);
+    return value?.trim() && !value.startsWith('-') ? {key,value} : null;
+  }
+
+  function executeTerminalCommand(commandStr,context={}) {
+    const {exe,path,tool,args,after,callable} = commandParts(clean(commandStr));
+    const explicitFiles = context.files != null;
+    const files = context.files ?? (context.files = {});
+    const find = name => Object.keys(files).find(k=>fileKey(k)===fileKey(name));
+    const read = name => files[find(name)];
+    const createdFiles = [];
+    function write(name,value='') {
+      Object.defineProperty(files,find(name) ?? name,{value,writable:true,enumerable:true,configurable:true});
+      createdFiles.push(name);
+    }
+    function reply(stdout,learningTip='',severity='ok') {
+      const failed = severity==='error';
+      return {exitCode:failed?1:0,stdout:failed?'':stdout,stderr:failed?stdout:'',severity,parsedTool:tool,learningTip,createdFiles};
+    }
+    const fail = (msg,tip='请检查命令和文件路径') => reply(msg,tip,'error');
+    const first = args[0], cwd = context.cwd || orca+'\\jobs';
+    if (!callable) return fail('PowerShell 中带引号的程序路径前需要调用运算符 &');
+    switch (tool) {
+      case 'help': return reply(['help clear ls dir pwd cat env orca run_orca7.ps1 parse_orca7_out.py g09 formchk',...Object.keys(helpers),...scripts.map(s=>s+'.py')].join(' '));
+      case 'clear': return reply('');
+      case 'pwd': return reply(cwd);
+      case 'ls': case 'dir': return reply(Object.keys(files).join('\n'));
+      case 'cat': return find(first) ? reply(String(read(first))) : fail('找不到指定文件');
+      case 'env': return reply(`ORCA_DIR=${orca}\nGAUSS_EXEDIR=${gaussian}\nGAUSS_SCRDIR=D:\\Professional\\Gaussian\\Scratch\nAI4S_ROOT=D:\\Professional\\AI4S-MLIP\nMPI=C:\\Program Files\\Microsoft MPI\\Bin\\mpiexec.exe`);
+    }
+    if (tool==='orca' || tool==='run_orca7') {
+      const wrapper = tool==='run_orca7';
+      const input = after('-InputFile') || args.find(a=>/\.inp$/i.test(a));
+      if (!input || unsafe(input)) return fail('需要无空格 ASCII .inp 文件名');
+      const src = read(input) ?? context.inputText ?? context.orcaInput ?? context.input;
+      const lint = src != null ? lintInput({software:'orca',text:src}) : null;
+      const {nprocs,maxcoreMB} = lint?.parsed ?? {nprocs:4,maxcoreMB:1500};
+      if (!wrapper && lower(path)!==lower(orca+'\\orca.exe') && (nprocs>1 || /%pal\b/i.test(src))) {
+        const tip = `& '${orca}\\orca.exe' ${input} > ${stem(input)}.out`;
+        return fail('orca_scf_mpi.exe not found\n'+tip,tip);
+      }
+      const budget = calculateMemoryBudget({software:'orca',nprocs,maxcoreMB});
+      const limit = Number(after('-MaxTotalMemMB') ?? 12000);
+      const forced = wrapper && args.some(a=>/^-ForceMem$/i.test(a));
+      const summary = `${nprocs} × ${maxcoreMB} MB = ${budget.nominalMB} MB，峰值约 ${budget.peakMB} MB`;
+      if (!positive(maxcoreMB) || !positive(nprocs) || !positive(limit) || (!forced && budget.nominalMB>limit))
+        return fail(summary+`，请检查配置和 ${limit} MB 上限`,'降低核数或每核内存，脚本超限需 -ForceMem');
+      const err = lint?.errors.find(e=>e.code!=='MEMORY');
+      if (err) return fail(err.title,err.fixHint);
+      const severity = budget.level==='safe'?'ok':'warn';
+      if (wrapper && args.some(a=>/^-DryRun$/i.test(a))) return reply(summary,'仅预检查',severity);
+      const name = stem(input);
+      const output = `[模拟] ORCA 7.0.0\n${summary}\n****ORCA TERMINATED NORMALLY****`;
+      write(after('-OutputFile') || after('>') || name+'.out',output);
+      write(name+'.gbw');
+      if (wrapper && args.some(a=>/^-ExportJson$/i.test(a))) write(name+'.json',JSON.stringify(parseOutputLog(output)));
+      if (wrapper && args.some(a=>/^-ExportMolden$/i.test(a))) write(name+'.molden.input');
+      return reply(output,'并行使用全路径，标称内存建议 ≤10000 MB',severity);
+    }
+    if (tool==='parse_orca7_out') {
+      const raw = read(first) ?? context.outputText ?? context.logText;
+      if (raw==null) return fail('未找到 ORCA 输出文件');
+      const result = parseOutputLog(raw,'orca');
+      return reply(JSON.stringify({...result,normal_termination:result.normalTermination},null,2),'核对正常终止、收敛与虚频',result.normalTermination?'ok':'warn');
+    }
+    if (Object.hasOwn(helpers,tool)) {
+      if (!first) return fail('请指定源文件');
+      const target = tool==='orca_mapspc' ? first+'.'+(args[1] || 'IR').toLowerCase()+'.dat' : stem(first)+helpers[tool];
+      write(target);
+      return reply('[模拟] '+target,'文件仅存在于仿真终端');
+    }
+    if (tool==='g09') {
+      const input = first==='<' ? args[1] : first;
+      if (!/\.(gjf|com)$/i.test(input)) return fail('需要 .gjf 或 .com 输入文件');
+      if (explicitFiles && read(input)==null) return fail('找不到输入文件 '+input);
+      const src = read(input) ?? context.g09Input ?? (/#/.test(context.inputText)?context.inputText:null);
+      if (src!=null) {
+        const lint = lintInput({software:'g09',text:src,jobName:input});
+        if (!lint.valid) return fail(lint.errors[0].title,lint.errors[0].fixHint);
+      }
+      const output = '[模拟] Normal termination of Gaussian 09';
+      write(args.find(a=>/\.(log|out)$/i.test(a)) || stem(input)+'.log',output);
+      const checkpoint = src==null ? stem(input)+'.chk' :
+        clean(src).split(/^\s*#/m)[0].match(/^[ \t]*%chk[ \t]*=([^\n]+)/im)?.[1].trim().replace(/^(['"])(.*)\1$/,'$2');
+      if (checkpoint) write(checkpoint);
+      return {...reply(output,checkpoint?'用 formchk 导出 .fchk':'未指定 %chk'),checkpoint};
+    }
+    if (tool==='formchk') {
+      if (!/\.chk$/i.test(first)) return fail('请指定 .chk 文件');
+      if (explicitFiles && find(first)==null) return fail('找不到检查点 '+first);
+      const target = args[1] || stem(first)+'.fchk';
+      write(target);
+      return reply('[模拟] '+target);
+    }
+    if (scripts.includes(tool)) {
+      if (lower(exe)!==lower(python)) return fail('AI4S-MLIP 必须使用 '+python,`& '${python}' '${path}'`);
+      if (tool==='doctor_workflows') return reply('[模拟] AI4S-MLIP / ORCA / G09W / VESTA / Origin / MATLAB / Blender');
+      const source = mlipSource(args);
+      if (tool==='mlip_preopt_to_g09' && !source) return fail('请指定 --input 结构文件或 --smiles 字符串，二选一');
+      const name = after('--name') || stem(source?.key==='--input' ? source.value : source ? 'job' : first || 'job');
+      const target = after('--output') || name+(tool.endsWith('extxyz')?'.extxyz':'.gjf');
+      write(target);
+      return reply('[模拟] '+tool+' → '+target,'Li 或金属请选择 MACE-MP-0');
+    }
+    return fail('无法识别命令 '+exe,'输入 help 查看支持的命令');
+  }
+
+  function parseOutputLog(rawText, softwareHint) {
+    const text = String(rawText ?? "");
+    const gaussian = /^(g09|gauss)/i.test(softwareHint) ||
+      (!/^orca/i.test(softwareHint) && /Gaussian|SCF Done|Frequencies[ \t]+--|FormBX|Tors failed|\bL(?:103|502|9999)\b|Illegal System DLL/i.test(text));
+    const result = {
+      software: gaussian ? "g09" : "orca", normalTermination: false, optConverged: false,
+      energyHartree: null, energyEv: null, imaginaryFreqCount: 0, frequencies: [],
+      zeroPointEnergy: null, gibbsFreeEnergy: null, homoLumoGapEv: null,
+      detectedErrors: [], matchedLineNumbers: []
+    };
+    const ev = 27.211386245988;
+    const numbers = s => Array.from(s.matchAll(/[+-]?(?:\d+\.?\d*|\.\d+)(?:[ED][+-]?\d+)?/gi),
+      m => Number(m[0].replace(/D/i, "E")));
+    const diagnostics = [
+      [/FormBX had a problem|Tors failed/i, "L103", "内坐标失败", "松散团簇的冗余内坐标可能失效。", "Opt=(Cartesian,MaxCycle=200)"],
+      [/number of steps exceeded/i, "L9999", "优化步数耗尽", "检查最后几步的几何震荡。", "Opt=(MaxCycle=150,CalcFC) Int=UltraFine"],
+      [/Illegal System DLL Relocation/i, "DLL", "系统 DLL 重定位失败", "可能受到 AppContainer 限制。", "在正常 PowerShell 终端运行。"],
+      [/orca_\w+_mpi(?:\.exe)?.*(?:not found|cannot|failed|error)|(?:cannot|failed|unable|error).*orca_\w+_mpi|full path(?:name)?|MPI_ABORT/i,
+        "ORCA_MPI", "MPI 启动失败", "核对并行子程序路径与 MS-MPI。", "& 'D:\\Professional\\ORCA\\orca.exe' job.inp > job.out"],
+      [/SCF.*(?:not converg|fail|did not converge)|convergence failure|error termination in SCF/i,
+        gaussian ? "L502" : "ORCA_SCF", "SCF 未收敛", "电子迭代未达到阈值。", gaussian ? "SCF=(XQC,MaxCycle=256)" : "! SmartSCF\n%scf MaxIter 300 end"],
+      [/out[- ]of[- ]memory|not enough memory|insufficient memory|memory (?:allocation (?:failed|error)|overflow)|(?:cannot|failed to|could not|unable to) allocate|galloc|malloc failed|not enough storage/i,
+        "MEMORY", "内存分配失败", "检查内存预算与进程数。", gaussian ? "%mem=1GB，最高 1500MB，必要时 %nprocshared=1" : "建议 nprocs × maxcore ≤ 10000 MB。"],
+      [/multiplicity.*(?:impossible|not possible|incompatible)|electron.*multiplicity.*(?:wrong|invalid)/i,
+        "PARITY", "电子宇称错误", "电子数与多重度不相容。", "检查电荷与自旋多重度。"]
+    ];
+    let homo = -Infinity, lumo = Infinity, orbitalTable = false, previous = "";
+    let explicitCount = null, genericFailure = false;
+    const convergence = new Map();
+    text.split(/\r\n?|\n/).forEach((line, i) => {
+      let hit = false, m;
+      if (/ORCA TERMINATED NORMALLY|Normal termination of Gaussian/i.test(line)) {
+        result.normalTermination = hit = true;
+      }
+      if (/error termination|aborting the run/i.test(line)) {
+        genericFailure = hit = true;
+        result.normalTermination = false;
+      }
+      if (/HURRAY|THE OPTIMIZATION HAS CONVERGED|Optimization completed|Stationary point found/i.test(line) && !convergence.size) {
+        result.optConverged = hit = true;
+      }
+      if ((m = line.match(/(Maximum|RMS)\s+(Force|Displacement)\s+.*\b(YES|NO)\s*$/i))) {
+        const key = (m[1] + m[2]).toLowerCase();
+        if (key === "maximumforce") convergence.clear();
+        convergence.set(key, /^YES$/i.test(m[3]));
+        result.optConverged = convergence.size === 4 && [...convergence.values()].every(Boolean);
+        hit = true;
+      }
+      if ((m = line.match(/(?:FINAL SINGLE POINT ENERGY|SCF Done:.*?=|EUMP2\s*=|CCSD\(T\)\s*=)(.*)/i))) {
+        const energy = numbers(m[1])[0];
+        if (energy != null) {
+          result.energyHartree = energy;
+          result.energyEv = energy * ev;
+          if (gaussian) {
+            homo = -Infinity;
+            lumo = Infinity;
+            result.homoLumoGapEv = null;
+          }
+          hit = true;
+        }
+      }
+      if (/VIBRATIONAL FREQUENCIES|Harmonic frequencies/i.test(line)) {
+        result.frequencies = [];
+        explicitCount = null;
+      }
+      if ((m = line.match(/Frequencies\s+--+\s*(.*)/i)) ||
+          (m = line.match(/^\s*\d+:\s*([+-]?[\d.]+)\s*cm/i))) {
+        result.frequencies.push(...numbers(m[1]));
+        hit = true;
+      }
+      if ((m = line.match(/(\d+)\s+imaginary frequenc|imaginary frequencies\s*[:=]\s*(\d+)/i))) {
+        explicitCount = Number(m[1] ?? m[2]);
+        hit = true;
+      }
+      for (const [pattern, key] of [
+        [/(?:Zero[- ]point (?:energy|correction)|ZPE)\s*(?:\.{3}|[:=])?\s*(.*)/i, "zeroPointEnergy"],
+        [/(?:Final Gibbs free energy|Sum of electronic and thermal Free Energies)\s*(?:\.{3}|[:=])?\s*(.*)/i, "gibbsFreeEnergy"],
+        [/HOMO\s*[-–/]\s*LUMO.*?gap\s*(?:\.{3}|[:=])?\s*(.*)/i, "homoLumoGapEv"]
+      ]) {
+        if ((m = line.match(pattern)) && numbers(m[1]).length) {
+          result[key] = numbers(m[1])[0] * (key === "homoLumoGapEv" && /Eh|a\.u\./i.test(m[1]) ? ev : 1);
+          hit = true;
+        }
+      }
+      if (/ORBITAL ENERGIES/i.test(line)) {
+        homo = -Infinity;
+        lumo = Infinity;
+        orbitalTable = true;
+      } else if (/NO\s+OCC\s+E\(Eh\)/i.test(line)) orbitalTable = true;
+      else if (orbitalTable && /^\s*\d+\s+[\d.]+\s+[-+.\d]+\s+[-+.\d]+\s*$/.test(line)) {
+        const [, occ, , energy] = numbers(line);
+        if (occ > 0) homo = Math.max(homo, energy);
+        else lumo = Math.min(lumo, energy);
+        hit = true;
+      } else if (/[a-z]/i.test(line)) orbitalTable = false;
+      if ((m = line.match(/(Alpha|Beta)\s+(occ|virt)\.\s+eigenvalues\s+--(.*)/i))) {
+        const kind = (m[1] + m[2]).toLowerCase();
+        if (kind === "alphaocc" && previous !== kind) {
+          homo = -Infinity;
+          lumo = Infinity;
+        }
+        previous = kind;
+        for (const e of numbers(m[3])) {
+          if (kind.endsWith("occ")) homo = Math.max(homo, e * ev);
+          else lumo = Math.min(lumo, e * ev);
+        }
+        hit = true;
+      }
+      const failedLink = gaussian && /(?:error|abnormal) termination|\bfailed\b/i.test(line)
+        && line.match(/\bl(?:103|502|9999)\b/i)?.[0].toUpperCase();
+      for (const [pattern, code, title, explanation, fix] of diagnostics) {
+        if (failedLink !== code && !pattern.test(line)) continue;
+        hit = true;
+        result.normalTermination = false;
+        if (!result.detectedErrors.some(e => e.code === code)) result.detectedErrors.push({ code, title, explanation, fix });
+      }
+      if (hit) result.matchedLineNumbers.push(i + 1);
+    });
+    if (result.detectedErrors.some(e=>e.code==='ORCA_MPI') && !/SCF NOT CONVERGED/i.test(text))
+      result.detectedErrors = result.detectedErrors.filter(e=>e.code!=='ORCA_SCF');
+    if (genericFailure && !result.detectedErrors.length) result.detectedErrors.push({
+      code: "TERMINATION", title: "异常终止", explanation: "程序中断。", fix: "检查终止行之前的第一条错误。"
+    });
+    if (Number.isFinite(lumo - homo)) result.homoLumoGapEv ??= lumo - homo;
+    result.imaginaryFreqCount = explicitCount ?? result.frequencies.filter(f => f < 0).length;
+    return result;
+  }
+
+  function evaluateChallenge(challenge,submission) {
+    const id = challenge.checkId;
+    const value = typeof submission==='string' || Array.isArray(submission) ? submission :
+      submission?.text ?? submission?.code ?? submission?.input ?? submission?.command ?? submission?.commands;
+    const text = clean(Array.isArray(value) ? value.join('\n') : value);
+    const checks = [];
+    function check(label,ok,detail=label) {
+      checks.push({label,passed:!!ok,detail:ok?'符合要求':detail});
+    }
+    const cmds = text.split(/\n|;|&&/).map(s=>s.replace(/#.*$/,'').trim()).filter(Boolean).map(commandParts);
+    const command = name => cmds.find(c=>c.tool===name && c.callable);
+    const g = /^g09/.test(id);
+    const src = g ? text : text.replace(/#.*$/gm,'');
+    const lint = lintInput({software:g?'g09':'orca',text});
+    const p = lint.parsed, route = p.keywords.join(' ');
+    const valid = () => check('输入文件体检',lint.valid,lint.errors.map(e=>e.fixHint).join('；'));
+    const budget = () => check('显式设置安全内存',/%maxcore\b/i.test(src) && p.nprocs*p.maxcoreMB<=10000);
+    switch (id) {
+      case 'orca_first_opt':
+        valid(); budget();
+        check('输出前缀为无空格 ASCII 或省略 %base',validBases(src));
+        check('r2SCAN-3c Opt Freq',/\br2scan-3c\b/i.test(route) && /\bopt\b/i.test(route) && /\bfreq\b/i.test(route));
+        break;
+      case 'orca_mpi_cmd': {
+        const c = command('orca');
+        check('全路径启动 ORCA',lower(c?.path)===lower(orca+'\\orca.exe') && c.exe===c.path);
+        check('指定 .inp 作业',/\.inp$/i.test(c?.args[0]) && !unsafe(c.args[0]));
+        check('将输出重定向到 .out',/\.out$/i.test(c?.after('>')) && !unsafe(c.after('>')));
+        break;
+      }
+      case 'parity_trap':
+        valid();
+        check('单负离子、单重态与弥散基组',p.charge===-1 && p.mult===1 && diffuse.test(route));
+        check('提交内联坐标供宇称校验',/^\s*\*\s*xyz\s+/im.test(src));
+        break;
+      case 'orca_smartscf':
+        valid();
+        check('SmartSCF 求解器',/\bSmartSCF\b/i.test(route));
+        check('提高 %scf MaxIter',Number(src.match(/%scf\b(?:(?!\bend\b)[^%])*?\bMaxIter\s+(\d+)\b[^%]*?\bend\b/i)?.[1])>=200);
+        break;
+      case 'orca_dlpno_2026':
+        valid(); budget();
+        check('DLPNO-CCSD(T)',/\bDLPNO-CCSD\(T\)/i.test(route));
+        check('相关拟合辅助基组 /C',correlationBasis.test(route));
+        check('TightPNO/2026',/\bTightPNO\/2026\b/i.test(route));
+        break;
+      case 'orca_goat_surff':
+        valid();
+        check('内置 SURFF GOAT',/\bSURFF\b/i.test(route) && /\bGOAT\b/i.test(route) && !/xtb/i.test(route));
+        break;
+      case 'g09_32bit_mem':
+        valid();
+        check('G09W 32 位内存',p.memMB>0 && p.memMB<=1500);
+        check('Int=UltraFine',grid.test(route));
+        check('末尾双空行',p.trailingBlankLines>=2);
+        break;
+      case 'g09_formbx':
+        valid();
+        check('Cartesian 与 MaxCycle=200',/\bOpt\s*=\s*\((?=[^)]*\bCartesian\b)[^)]*\bMaxCycles?\s*=\s*200\b[^)]*\)/i.test(route));
+        break;
+      case 'g09_cmd_formchk': {
+        const job = command('g09'), form = command('formchk');
+        const context = {files:challenge.files ? {...challenge.files} : {
+          'water.gjf':generateG09Input({jobName:'water',xyzText:'O 0 0 0\nH 0 .76 .59\nH 0 -.76 .59'}).text
+        }};
+        const result = job && executeTerminalCommand(job.line,context);
+        check('启动 G09',result?.exitCode===0);
+        check('随后格式化本次作业生成的检查点',result?.checkpoint && form && cmds.indexOf(form)>cmds.indexOf(job) &&
+          fileKey(result.checkpoint)===fileKey(form.args[0]) && /\.fchk$/i.test(form.args[1]) &&
+          executeTerminalCommand(form.line,context).exitCode===0);
+        break;
+      }
+      case 'postproc_mapspc': {
+        const map = command('orca_mapspc'), parser = command('parse_orca7_out');
+        check('展宽 IR',/\.out$/i.test(map?.args[0]) && /^IR$/i.test(map.args[1]));
+        check('解析同一份输出',map && parser?.args.some(a=>lower(base(a))===lower(base(map.args[0]))));
+        break;
+      }
+      case 'mlip_to_g09': {
+        const c = command('mlip_preopt_to_g09');
+        check('使用 AI4S-MLIP 虚拟环境',lower(c?.exe)===lower(python));
+        const source = c && mlipSource(c.args);
+        check('预优化脚本与 --input ethanol.xyz',/mlip_preopt_to_g09\.py$/i.test(c?.path) &&
+          source?.key==='--input' && fileKey(source.value)==='ethanol.xyz');
+        check('使用 CUDA 预优化',/^cuda(?::\d+)?$/i.test(c?.after('--device')) || c?.args.some(a=>/^--device=cuda(?::\d+)?$/i.test(a)));
+        break;
+      }
+      case 'ts_neb_verify': {
+        valid();
+        check('NEB-TS Freq',/\bNEB-TS\b/i.test(route) && /\bFreq\b/i.test(route));
+        const neb = src.match(/%neb\b([^%]*?)^\s*end\s*$/im)?.[1] ?? src.match(/%neb\b([^%]*)\bend\b/i)?.[1] ?? '';
+        check('配置 %neb 与 NImages',Number(neb.match(/\bNImages\s+(\d+)\b/i)?.[1])>0);
+        check('指定终点结构',/\bNEB_END_XYZFILE\s+["']?\S+\.xyz/i.test(neb));
+        break;
+      }
+      default: check('未知关卡',false);
+    }
+    const failed = checks.filter(c=>!c.passed);
+    return {passed:!failed.length,score:Math.round(100*(1-failed.length/checks.length)),checks,
+      feedback:failed.length ? failed.map(c=>c.detail).join('；') : '全部检查通过'};
+  }
+
+  const QCLabEngine = {ATOMIC_NUMBERS,parseGeometry,checkElectronParity,calculateMemoryBudget,
+    generateOrcaInput,generateG09Input,lintInput,parseOutputLog,executeTerminalCommand,evaluateChallenge,buildManualLookupCommand};
+  globalThis.QCLabEngine = QCLabEngine;
+  if (typeof module !== 'undefined' && module.exports) module.exports = QCLabEngine;
+})();
+
+
+;
+(() => {
+'use strict'
+const D=globalThis.QCLabData, E=globalThis.QCLabEngine
+const $=s=>document.querySelector(s)
+const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+const list=items=>'<ul>'+items.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>'
+const icons=[
+'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+'M8 5l-6 7 6 7m8-14 6 7-6 7M14 3l-4 18',
+'M3 4h18v16H3z M12 4v16 M6 9h3m6 6h3',
+'M5 21V3h14l-3 5 3 5H5',
+'M2 12h5l3-9 4 18 3-9h5',
+'M12 6Q8 2 2 4v15q6-2 10 1 4-3 10-1V4q-6-2-10 2v14',
+'M12 2l9 4v5q0 7-9 11-9-4-9-11V6z M8 11l3 3 5-5',
+'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z',
+'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
+'M9 9h11v12H9z M15 6V3H4v13h2']
+const icon=i=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[i]}"/></svg>`
+let timer
+function notify(msg){
+  $('#toast').textContent=msg
+  clearTimeout(timer)
+  timer=setTimeout(()=>$('#toast').textContent='',2600)
+}
+async function copy(text){
+  try {await navigator.clipboard.writeText(text)}
+  catch {
+    let t, ok=false
+    try {
+      if(typeof document.execCommand==='function'){
+        t=document.createElement('textarea')
+        t.value=text
+        ;($('dialog[open]')||document.body).append(t)
+        t.focus();t.select()
+        ok=document.execCommand('copy')
+      }
+    } catch {
+      ok=false
+    } finally {
+      t?.remove()
+    }
+    if(!ok) return notify('剪贴板不可用，请手动选择文本复制')
+  }
+  notify('已复制到剪贴板')
+}
+function code(text,title='代码'){
+  const html=String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replace(/^[ \t]*[!#%][^\n]*|[+-]?\b\d+(?:\.\d+)?\b|(?:orca|g09|formchk)[\w.-]*/gim,
+    m=>`<span class="${/^\s*[!#%]/.test(m)?'key':'num'}">${m}</span>`)
+  return `<div class="source"><div>${esc(title)}<button data-copy>${icon(9)}复制</button></div><pre><code>${html}</code></pre></div>`
+}
+const key='orca_g09_lab_v1'
+let state={}
+try {state=JSON.parse(localStorage.getItem(key))||{}} catch {notify('无法读取本地进度')}
+const passed=new Set(D.CHALLENGES.filter(c=>state.passed?.includes?.(c.id)).map(c=>c.id))
+function refresh(save=true){
+  document.documentElement.dataset.theme=state.theme==='light'?'light':'dark'
+  $('#theme').innerHTML=icon(state.theme==='light'?7:8)
+  $('#theme').title=state.theme==='light'?'切换深色':'切换浅色'
+  $('#theme').setAttribute('aria-label',$('#theme').title)
+  $('#progress').innerHTML=icon(3)+`通关 ${passed.size}/${D.CHALLENGES.length}`
+  if(save)try {localStorage.setItem(key,JSON.stringify({theme:state.theme,passed:[...passed]}))}
+  catch {notify('浏览器限制保存，仅本次打开有效')}
+}
+function markPassed(id){passed.add(id);refresh()}
+$('#brand').insertAdjacentHTML('afterbegin',`<svg viewBox="-20 -20 40 40">${[0,60,120].map(a=>`<ellipse rx="18" ry="7" transform="rotate(${a})"/>`).join('')}<circle r="2" fill="currentColor"/></svg>`)
+$('#theme').onclick=()=>{state.theme=state.theme==='light'?'dark':'light';refresh()}
+$('#rules').insertAdjacentHTML('afterbegin',icon(6))
+$('#rules').onclick=()=>$('dialog').showModal()
+$('#close').onclick=()=>$('dialog').close()
+$('#reference').innerHTML=list(D.META.machineSummary)+`<h3>电子宇称</h3><p>N = ΣZ − 电荷，M ≥ 1。N 与 M − 1 同奇偶，且 N ≥ M − 1。</p>`+
+ D.ENV_CARDS.map(x=>`<h3>${esc(x.name)}</h3>${list(x.rules)}${code(x.quickCmd,'PowerShell')}`).join('')
+refresh(false)
+
+// Ball-and-stick diagram of the hydrated lithium preset.
+function molecule(){
+  const colors=[['#fff','#abbfd7','#394e72'],['#ffded4','#ff6458','#841a3a'],['#f5ecff','#b398ff','#4931b2']]
+  const spheres=[[80,52,21,0],[119,178,19,0],[395,159,21,0],[353,34,18,0],[146,102,34,1],[328,105,34,1],[237,104,42,2]]
+  return `<svg class="mol" viewBox="0 0 480 230" aria-label="二水合锂示意图">
+  <defs>${colors.map((c,i)=>`<radialGradient id="atom${i}" cx=".32" cy=".25" r=".78"><stop stop-color="${c[0]}"/><stop offset=".45" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`).join('')}</defs>
+  <g fill="none" stroke="#80ceff" opacity=".42"><ellipse cx="236" cy="107" rx="219" ry="69" transform="rotate(-16 236 107)" stroke-dasharray="3 5"/><circle cx="237" cy="104" r="98" stroke-dasharray="1 6"/><path d="M30 103h416M237 0v220" opacity=".4"/></g>
+  <path d="M80 52L146 102 119 178M395 159L328 105 353 34" stroke="#a6bcd8" stroke-width="13" fill="none"/>
+  <path d="M146 102H328" stroke="#9dc6ff" stroke-width="5" stroke-dasharray="6 5"/>
+  ${spheres.map(([x,y,r,i])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#atom${i})"/>`).join('')}
+  <text x="221" y="112" fill="white" font-size="23">Li⁺</text><text x="349" y="211" fill="#b9d6ff" font-family="monospace">Li⁺(H₂O)₂</text></svg>`
+}
+function overview(root){
+  root.innerHTML=`<section class="hero"><div><small>●　LOCAL LAB　 /　 V${esc(D.META.version)}</small>
+  <h1>计算化学工作台</h1><p>${esc(D.META.subtitle)}</p>
+  <div class="row"><button class="primary" data-go="builder">构建输入　→</button><button data-go="arena">${icon(3)}开始实战</button></div></div>${molecule()}</section>
+  <section class="card decision"></section>
+  <h2>七工具协作流程</h2>
+  <div class="flow"><b>AI4S-MLIP<small>结构预优化</small></b><span>→</span><div><b>ORCA 7</b><b>Gaussian 09W</b></div><span>→</span><div>${['VESTA|等值面','Origin|光谱','MATLAB|数据分析','Blender|渲染'].map(v=>`<b>${v.replace('|','<small>')}</small></b>`).join('')}</div></div>
+  <h2>本机环境 <small>点击展开路径、规则与命令</small></h2>
+  <div class="tiles">${D.ENV_CARDS.map(x=>`<details class="card"><summary>${esc(x.name)}<small>${esc(x.badge)}</small></summary><p>${esc(x.version)} · ${esc(x.path)}</p>${list([...x.highlights,...x.rules])}${code(x.quickCmd,'PowerShell')}</details>`).join('')}</div>`
+  const panel=root.querySelector('.decision')
+  const {questions,results}=D.DECISION_TREE
+  const history=[{nextId:questions[0].id}]
+  function render(){
+    const {nextId,resultId}=history.at(-1)
+    const q=questions.find(v=>v.id===nextId), r=results[resultId]
+    panel.innerHTML=`<div class="row"><h2>ORCA 还是 Gaussian？</h2><span class="badge">选型决策</span>${history.length>1?'<button data-back>← 上一步</button><button data-reset>重选</button>':''}</div>`+
+    (q?`<p>${esc(q.prompt)}</p><div class="tiles">${q.options.map((o,i)=>`<button data-option="${i}"><span>0${i+1}</span><div>${esc(o.label)}<small>${esc(o.detail)}</small></div>→</button>`).join('')}</div>`:
+    `<h3>${esc(r.software.toUpperCase())} · ${esc(r.title)}</h3><p>${esc(r.reason)} ${esc(r.recommendedMethod)}</p>${list(r.tips)}${code(r.localCommand,'PowerShell')}`)
+    panel.onclick=e=>{
+      const b=e.target.closest('button')?.dataset
+      if(!b)return
+      if('option' in b)history.push(q.options[b.option])
+      else if('back' in b)history.pop()
+      else if('reset' in b)history.length=1
+      else return
+      render()
+    }
+  }
+  render()
+}
+function compare(root){
+  const recipes=D.COMPARE_RECIPES
+  root.innerHTML=`<div class="choices">${recipes.map((r,i)=>`<button>${esc(r.title)}</button>`).join('')}</div><section class="stack"></section>`
+  const buttons=root.querySelectorAll('button')
+  function choose(i){
+    buttons.forEach((b,j)=>b.classList.toggle('active',j===i))
+    const r=recipes[i]
+    root.querySelector('section').innerHTML=`<p>${esc(r.summary)}</p><div class="grid">${['orca','g09'].map((s,j)=>`<article class="stack card"><h2>${j?'Gaussian 09W':'ORCA 7.0'}</h2><p>${esc(j?r.whenG09:r.whenOrca)}</p>${code(r[s+'Input'],j?'.gjf':'.inp')}${code(r[s+'Cmd'],'PowerShell')}</article>`).join('')}</div>
+    <div class="card"><h2>关键词映射</h2><table><thead><tr><th>概念</th><th>ORCA</th><th>G09</th><th>说明</th></tr></thead><tbody>${r.keywordMappings.map(m=>`<tr>${[m.concept,m.orca,m.g09,m.note].map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table><h3 class="warn">注意事项</h3>${list(r.pitfalls)}</div>`
+  }
+  buttons.forEach((b,i)=>b.onclick=()=>choose(i))
+  choose(0)
+}
+
+function builder(root) {
+  const presets = D.MOLECULE_PRESETS;
+  const drafts = {};
+  let g = false, paste = false;
+  const find = s => root.querySelector(s);
+  const field = (key, label, value='', type='text') =>
+    `<label>${label}<input name="${key}" type="${type}" value="${esc(String(value))}"></label>`;
+  const num = (key, label, value) => field(key,label,value,'number');
+  const select = (key,label,items) =>
+    `<label>${label}<select name="${key}">${items.map(v=>`<option value="${esc(v)}">${esc(v || '无')}</option>`).join('')}</select></label>`;
+
+  function mount() {
+    const software = g ? 'g09' : 'orca';
+    const saved = drafts[software];
+    const tasks = ['Opt Freq','SP','Opt','Freq','OptTS Freq','TDDFT','NMR',...(g?['Force','IRC']:['NEB-TS','GOAT','SOLVATOR','EnGrad'])];
+    root.innerHTML = `<div class="stack">
+      <div class="row">${['ORCA 7.0','Gaussian 09W','可视化构建','粘贴体检'].map((s,i)=>
+        `<button class="${[!g,g,!paste,paste][i]?'active':''}" data-mode="${i}">${s}</button>`).join('')}</div>
+      <div class="grid">
+        <div class="stack card">
+          <div class="grid">${field('jobName','作业名（不含扩展名）','water')}
+            ${paste?'':select('taskType','计算任务',tasks)}</div>
+          ${paste?`<label>粘贴 ${g?'.gjf':'.inp'} 全文 · 实时检查<textarea name="raw" spellcheck="false" rows="19"></textarea></label>
+            <button data-sync>从构建器重新载入</button>`:`
+          <div class="row">${presets.map((m,i)=>`<button data-mol="${i}" title="${esc(m.name)}">${esc(m.formula)}</button>`).join('')}</div>
+          <small data-note></small>
+          <div class="grid">
+            ${num('charge','电荷',0)}${num('mult','多重度',1)}
+            ${num('nprocs','并行核数',4)}${g?num('memMB','总内存 · MB',1000):num('maxcore','每核内存 · MB',1500)}
+            ${field('method','计算方法',g?'B3LYP':'r2SCAN-3c')}${field('basis','基组（可选）',g?'6-31G(d)':'')}
+          </div>
+          <label>分子坐标 · XYZ (Å)<textarea spellcheck="false" name="xyzText" rows="5"></textarea></label>
+          <details><summary>高级参数与任务设置</summary><div class="grid">
+            ${field('dispersion','色散校正',g?'gd3bj':'')}
+            ${g?field('intGrid','积分网格','UltraFine'):field('auxBasis','辅助基组')}
+            ${select('solventModel','溶剂模型',g?['','PCM','SMD']:['','CPCM','SMD','custom'])}
+            ${field('solventName','溶剂名称','Water')}
+            ${field('extraKeywords','追加关键词')}
+            ${g?`${select('cartesianOpt','笛卡尔优化',['','启用'])}${select('useExternalMace','External MACE',['','启用'])}`:`
+              ${num('customEps','自定义 ε',20)}${field('customRefrac','自定义折射率','1.33')}
+              ${select('coordMode','坐标来源',['inline','xyzfile'])}${field('xyzFile','外部文件名')}
+              ${field('nebEndFile','NEB 终点','product.xyz')}${num('nebImages','NEB 图像数',8)}
+              ${select('solvatorSolvent','SOLVATOR 显式溶剂',['Water','Acetonitrile','Benzene','Chloroform','Dichloromethane'])}
+              ${num('nsolv','SOLVATOR 分子数',10)}${num('tddftRoots','TDDFT 根数',10)}
+              ${field('nmrNuclei','NMR 核种','H')}`}
+          </div></details>`}
+        </div>
+        <div class="stack" data-preview></div>
+      </div></div>`;
+    const inputs = Object.fromEntries([...root.querySelectorAll('[name]')].map(el=>[el.name,el]));
+    const config = () => Object.fromEntries(Object.entries(inputs).map(([key,el])=>[key,el.value]));
+    const generate = c => (g?E.generateG09Input:E.generateOrcaInput)({...c,
+      extraKeywords:(c.extraKeywords||'').split(/\s+/).filter(Boolean)});
+    function load(i) {
+      const m=presets[i];
+      for(const [key,val] of Object.entries({jobName:m.id,charge:m.charge,mult:m.mult,xyzText:m.xyz})) inputs[key].value=val;
+      find('[data-note]').textContent=m.name+' · '+m.note;
+      root.querySelectorAll('[data-mol]').forEach(b=>b.classList.toggle('active',+b.dataset.mol===i));
+    }
+    const draft = drafts[software] ||= {};
+    if (!paste) {
+      load(0);
+      if (saved?.form) {
+        for(const [key,v] of Object.entries(saved.form)) inputs[key].value=v;
+        find('[data-note]').textContent='';
+        find('[data-mol]').classList.remove('active');
+      }
+    } else {
+      const form=draft.form ?? {jobName:'water',xyzText:presets[0].xyz,taskType:'Opt Freq',dispersion:g?'gd3bj':''};
+      inputs.raw.value=draft.raw ?? generate(form).text;
+      inputs.jobName.value=draft.name ?? form.jobName;
+      find('[data-sync]').onclick=()=>{
+        inputs.raw.value=generate(form).text;
+        inputs.jobName.value=form.jobName;
+        update();
+      };
+    }
+
+    function update() {
+      const c=config();
+      if (!g && !paste) {
+        const explicit = c.taskType==='SOLVATOR';
+        for (const key of ['method','basis','auxBasis','dispersion','solventModel','solventName','customEps','customRefrac'])
+          inputs[key].disabled=explicit;
+        inputs.solvatorSolvent.disabled=inputs.nsolv.disabled=!explicit;
+      }
+      if(paste) Object.assign(draft,{raw:c.raw,name:c.jobName});
+      else draft.form=c;
+      const out=generate(c);
+      const text=paste?c.raw:out.text;
+      const lint=E.lintInput({software,text,jobName:c.jobName});
+      const p=lint.parsed;
+      const b=E.calculateMemoryBudget({software,...p,g09MemMB:p.memMB});
+      const tone={safe:'ok',warn:'warn',danger:'error'}[b.level];
+      const limit=g?1500:12000;
+      const xyz=g?text.split(/^[ \t]*[+-]?\d+[ \t]+[+-]?\d+[ \t]*$/m)[1]?.trim().split(/\n\s*\n/)[0]
+        :text.match(/^\s*\*\s*xyz\s+[+-]?\d+\s+[+-]?\d+\s*\n([\s\S]*?)^\s*\*\s*$/im)?.[1];
+      const geo=E.parseGeometry(xyz||'');
+      const parity=geo.atomCount && !geo.errors.length && p.charge!==null ?
+        E.checkElectronParity({...p,totalZ:geo.totalZ}) : null;
+      const issues=[...lint.errors,...lint.warnings];
+      const validName=/^[a-zA-Z0-9_.-]+$/.test(c.jobName);
+      find('[data-preview]').innerHTML=`<div class="card stack" aria-live="polite">
+        <div class="row"><strong>内存预算</strong><b class="${tone}">${b.nominalMB||'—'} / ${limit} MB · ${{safe:'安全',warn:'警戒',danger:'异常'}[b.level]}</b></div>
+        <div class="${tone}" style="border-radius:6px;background:#8595ab33;overflow:hidden"><div style="height:8px;background:currentColor;width:${Math.min(100,Math.max(0,b.nominalMB||0)/limit*100)}%"></div></div>
+        <small>${g?'32 位 · 推荐 800–1000 MB':`${p.nprocs} 核 × ${p.maxcoreMB} MB · 预计峰值 ${b.peakMB} MB · 建议标称 ≤ 10000 MB`}</small>
+        <div class="row"><span class="badge ${!parity?'warn':parity.valid?'ok':'error'}">● 电子宇称 ${!parity?'待核验':parity.valid?'匹配':'异常'}</span>
+        ${parity?`${parity.electrons} e⁻ · M = ${p.mult}`:'需有效内联坐标'}<strong>体检 ${lint.score} / 100</strong></div>
+        ${issues.map(i=>`<div class="${i.severity==='error'?'error':'warn'}">${esc(i.title)} · ${esc(i.fixHint)}</div>`).join('')}
+        ${g?`<small>文件末尾空行数 ${p.trailingBlankLines} / 至少 2</small>`:''}
+        ${g && paste?'<small>formchk 默认使用作业名.chk，请核对 %chk。</small>':''}
+        </div>
+        ${code(text,validName?c.jobName+(g?'.gjf':'.inp'):'输入预览')}
+        ${validName?out.commands.map((cmd,i)=>code(cmd,i?(g?'formchk · 导出':'脚本 · 内存检查'):'PowerShell · 启动')).join(''):'<span class="error">请使用英文字母、数字、点、下划线或短横线命名作业。</span>'}`;
+    }
+    root.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>{
+      const i=+btn.dataset.mode;
+      if(i<2) g=!!i;
+      else paste=i===3;
+      mount();
+    });
+    root.querySelectorAll('[data-mol]').forEach(btn=>btn.onclick=()=>{load(+btn.dataset.mol);update()});
+    root.firstElementChild.oninput=event=>{
+      if(event.target===inputs.xyzText) {
+        find('[data-note]').textContent='';
+        find('[data-mol].active')?.classList.remove('active');
+      }
+      if(!g && event.target===inputs.taskType) {
+        if(['GOAT','SOLVATOR'].includes(inputs.taskType.value)) inputs.method.value='SURFF';
+        else if(inputs.method.value==='SURFF') inputs.method.value='r2SCAN-3c';
+      }
+      update();
+    };
+    update();
+  }
+  mount();
+}
+
+function terminalFiles() {
+  const ethanol = D.MOLECULE_PRESETS.find(x => x.id==='ethanol');
+  return {
+    'water.inp':D.CHALLENGES.find(x => x.checkId==='orca_first_opt').solution,
+    'water.gjf':D.CHALLENGES.find(x => x.checkId==='g09_32bit_mem').solution,
+    'water.out':D.LOG_SAMPLES.find(x => x.filename==='orca_water.out').rawText,
+    'ethanol.xyz':`${ethanol.atomCount}\n${ethanol.name}\n${ethanol.xyz.trim()}\n`
+  };
+}
+function arena(root) {
+  const levels = D.CHALLENGES;
+  const find = selector => root.querySelector(selector);
+  const labels = {orca:'ORCA', g09:'Gaussian', linkage:'联动'};
+  const options = key => [...new Set(levels.map(c => c[key]))].map(v =>
+    `<option value="${esc(v)}">${esc(labels[v] || v)}</option>`).join('');
+  root.innerHTML = `<div class="stack">
+    <div class="card stack">
+      <div class="row"><b data-count></b>
+        <progress aria-label="通关进度" style="flex:1;min-width:80px;accent-color:#1ec69c" max="${levels.length}"></progress>
+        <select style="width:auto" aria-label="难度"><option value="">全部难度</option>${options('difficulty')}</select>
+        <select style="width:auto" aria-label="软件"><option value="">全部软件</option>${options('software')}</select>
+      </div><div class="row" data-menu></div>
+    </div><div class="grid" data-stage></div>
+  </div>`;
+  const [difficulty, software] = root.querySelectorAll('select');
+  const stage = find('[data-stage]');
+  let current = levels[0], visible;
+  const drafts = new Map();
+
+  function progress() {
+    find('progress').value = passed.size;
+    find('[data-count]').textContent = `已通关 ${passed.size} / ${levels.length}`;
+    find('[data-menu]').innerHTML = visible.map(c =>
+      `<button data-level="${c.id}" class="${c===current?'active':''}" aria-pressed="${c===current}">${passed.has(c.id)?'✓ ':''}${c.id} · ${esc(c.title)}</button>`
+    ).join('') || '没有匹配的关卡，请调整筛选条件。';
+  }
+  function filter() {
+    visible = levels.filter(c => (!difficulty.value || c.difficulty===difficulty.value) &&
+      (!software.value || c.software===software.value));
+    show(visible.includes(current) ? current : visible[0]);
+  }
+  difficulty.onchange = software.onchange = filter;
+  find('[data-menu]').onclick = event => {
+    const id = event.target.dataset.level;
+    if (id) show(visible.find(c => c.id===id));
+  };
+
+  function show(c) {
+    current = c;
+    progress();
+    if (!c) { stage.replaceChildren(); return; }
+    const terminal = c.type==='terminal_cmd';
+    const next = visible[visible.indexOf(c)+1];
+    if (!drafts.has(c)) drafts.set(c, {
+      text:c.starterCode, hints:0, history:[], output:'', recent:[],
+      context:{files:terminalFiles()}
+    });
+    const state = drafts.get(c);
+    stage.innerHTML = `<div class="card stack" style="align-self:start">
+      <div class="row"><span class="badge">${labels[c.software]}</span>${esc(c.difficulty)} · ${esc(c.category)}</div>
+      <h2>${c.id}　${esc(c.title)}</h2>
+      <div>${esc(c.scenario)}</div><strong>${esc(c.goal)}</strong>
+      ${c.expectedCmdHint?`<small>${esc(c.expectedCmdHint)}</small>`:''}
+      <div data-tips></div><button data-hint></button>
+      <details><summary>查看参考答案</summary>${code(c.solution,'参考答案')}<p>${esc(c.explanation)}</p></details>
+    </div>
+    <div class="card stack" style="align-self:start">
+      <b>${terminal?'PowerShell · 本机仿真':'修复输入文件'}</b>
+      ${terminal?`<small>仅模拟运行。Enter 执行并判题，Shift + Enter 换行，↑ ↓ 调取历史。多步任务可逐条执行。</small>
+        <div class="row">${['help','pwd','ls','env','cat water.inp','clear'].map(cmd=>`<button data-cmd="${cmd}">${cmd}</button>`).join('')}</div>
+        <pre role="log" style="max-height:18rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere"></pre>`:''}
+      <textarea aria-label="${terminal?'PowerShell 命令':'输入文件'}" rows="${terminal?4:16}" spellcheck="false"></textarea>
+      <div class="row"><button class="primary" data-run>${terminal?'执行并判题':'提交判题'}</button>
+        <button data-reset>重置本题</button>${next?'<button data-next>下一关 →</button>':''}</div>
+      <div aria-live="polite" data-result></div>
+    </div>`;
+    const editor = find('textarea');
+    editor.value = state.text;
+    const result = find('[data-result]');
+    result.innerHTML = state.result || '';
+    const hint = find('[data-hint]');
+    function tips() {
+      find('[data-tips]').innerHTML = c.hints.slice(0,state.hints).map(h=>`<p>${esc(h)}</p>`).join('');
+      hint.disabled = state.hints===c.hints.length;
+      hint.textContent = `提示 ${state.hints} / ${c.hints.length}` + (hint.disabled?'':'　展开下一条');
+    }
+    tips();
+    hint.onclick = () => { state.hints++; tips(); };
+    find('[data-reset]').onclick = () => { drafts.delete(c); show(c); };
+    if (next) find('[data-next]').onclick = () => show(next);
+    function judge(text) {
+      const report = E.evaluateChallenge({...c,files:state.context.files}, text);
+      if (report.passed) { markPassed(c.id); progress(); }
+      state.result = result.innerHTML = `<b class="${report.passed?'ok':'warn'}">${report.score} / 100 · ${report.passed?'通关成功':'继续调整'}</b>` +
+        report.checks.map(t => `<div class="${t.passed?'ok':'error'}">${t.passed?'✓':'×'} ${esc(t.label)}${!t.passed && t.detail!==t.label?' · '+esc(t.detail):''}</div>`).join('');
+    }
+    editor.oninput = () => { state.text = editor.value; state.result = result.innerHTML = ''; };
+    const run = find('[data-run]');
+    if (!terminal) { run.onclick = () => judge(editor.value); return; }
+
+    const log = find('[role=log]');
+    let cursor = state.history.length, pending = '';
+    function print() {
+      log.textContent = state.output || 'PS > 输入 help 查看仿真命令';
+      log.scrollTop = log.scrollHeight;
+    }
+    print();
+    function execute(text) {
+      for (const line of text.split(/\r?\n/).map(s => s.trim()).filter(Boolean)) {
+        state.history.push(line);
+        cursor = state.history.length;
+        const r = E.executeTerminalCommand(line, state.context);
+        if (r.parsedTool==='clear') { state.output = ''; continue; }
+        state.output += [`PS > ${line}`,r.stdout,r.stderr,r.learningTip].filter(Boolean).join('\n')+'\n';
+        if (/^(help|pwd|ls|dir|env|cat)$/.test(r.parsedTool)) continue;
+        if (r.exitCode) {
+          state.result = result.innerHTML = '<strong class="error">执行失败，请根据终端提示修改命令。</strong>';
+          continue;
+        }
+        // Evaluate the newest attempt so a previous incorrect command cannot mask a correction.
+        state.recent = [...state.recent,line].slice(-2);
+        const pair = ['g09_cmd_formchk','postproc_mapspc'].includes(c.checkId);
+        judge(pair ? state.recent : line);
+      }
+      print();
+      editor.focus();
+    }
+    run.onclick = () => {
+      const text = editor.value;
+      editor.value = state.text = '';
+      execute(text);
+    };
+    stage.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => execute(b.dataset.cmd));
+    editor.onkeydown = e => {
+      if (e.isComposing || e.shiftKey) return;
+      if (e.key==='Enter') { e.preventDefault(); run.click(); return; }
+      if (!['ArrowUp','ArrowDown'].includes(e.key) || !state.history.length) return;
+      e.preventDefault();
+      if (cursor===state.history.length) pending = editor.value;
+      cursor = Math.max(0,Math.min(state.history.length,cursor+(e.key==='ArrowUp'?-1:1)));
+      editor.value = state.text = state.history[cursor] ?? pending;
+    };
+  }
+  filter();
+}
+
+function logs(root) {
+  const find = s => root.querySelector(s);
+  const samples = D.LOG_SAMPLES;
+  root.innerHTML = `<div class="stack">
+    <div class="row">${samples.map((s,i)=>`<button data-log="${i}">${esc(s.software.toUpperCase())} · ${esc(s.title)}</button>`).join('')}
+      <button data-log="-1">＋ 粘贴日志</button></div>
+    <div class="card stack" data-custom hidden>
+      <label>日志格式<select><option value="">自动判断</option><option value="orca">ORCA</option><option value="g09">Gaussian</option></select></label>
+      <textarea rows="7" aria-label="日志原文" spellcheck="false" placeholder="粘贴 .out 或 .log 内容，仅在本页解析"></textarea>
+    </div>
+    <div class="stack" data-report></div>
+  </div>`;
+  const area = find('textarea');
+  let sample;
+  function parse() {
+    const raw = sample ? sample.rawText : area.value;
+    const report = find('[data-report]');
+    if (!raw.trim()) {
+      report.textContent = '等待日志内容…';
+      return;
+    }
+    const r = E.parseOutputLog(raw, sample?.software || find('select').value);
+    const hits = new Set(r.matchedLineNumbers);
+    const fields = [
+      ['正常终止', r.normalTermination ? '已确认' : '未检出', r.normalTermination ? 'ok' : 'warn'],
+      ['几何收敛', r.optConverged ? '已确认' : '未检出', r.optConverged ? 'ok' : ''],
+      ['虚频数', r.frequencies.length ? r.imaginaryFreqCount : null, r.imaginaryFreqCount ? 'warn' : ''],
+      ['HOMO–LUMO / eV', r.homoLumoGapEv?.toFixed(4)],
+      ['电子能 / Eh', r.energyHartree], ['电子能 / eV', r.energyEv?.toFixed(6)],
+      ['零点能 / Eh', r.zeroPointEnergy], ['G / Eh', r.gibbsFreeEnergy]
+    ];
+    report.innerHTML = `<div class="row"><b>${esc(sample?.filename || r.software.toUpperCase() + ' · 自定义')}</b>
+        ${esc(sample?.summary || '指标仅依据粘贴内容，缺失值显示为 —')}</div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">
+        ${fields.map(([key,val,state])=>`<div class="card"><small>${key}</small><br><strong class="${state || ''}" style="font:600 1.1rem monospace">${esc(String(val ?? '—'))}</strong></div>`).join('')}
+      </div>
+      ${r.detectedErrors.map(e=>`<article class="card"><b class="error">${esc(e.code)} · ${esc(e.title)}</b><p>${esc(e.explanation)}</p>${code(e.fix,'修复建议')}</article>`).join('')}
+      <div class="card stack">
+        <div class="row"><b>逐行判读 · ${hits.size} 行命中</b><button data-only>仅看关键行</button>
+          <button data-prev>上一页</button><span data-count></span><button data-next>下一页</button></div>
+        <div data-lines style="max-height:65vh;overflow:auto;line-height:1.8"></div>
+      </div>`;
+    const lines = raw.split(/\r?\n/);
+    const all = lines.map((_,i)=>i);
+    const important = all.filter(i=>hits.has(i+1));
+    let only = false, offset = 0;
+    function draw() {
+      const indexes = only ? important : all;
+      find('[data-only]').classList.toggle('active',only);
+      find('[data-only]').textContent = only ? '显示全部行' : '仅看关键行';
+      find('[data-prev]').disabled = !offset;
+      find('[data-next]').disabled = offset + 300 >= indexes.length;
+      find('[data-count]').textContent = indexes.length ? `${offset+1}–${Math.min(offset+300,indexes.length)} / ${indexes.length}` : '无命中';
+      const pane = find('[data-lines]');
+      pane.innerHTML = indexes.slice(offset,offset+300).map(i=>{
+        const line = lines[i];
+        const notes = sample?.annotations.filter(a=>line.includes(a.lineMatch)) || [];
+        return `<div style="display:flex;gap:1em;padding:0 .5em;${hits.has(i+1)||notes.length?'background:rgba(59,164,215,.14);box-shadow:inset 3px 0 #399acc':''}">
+          <small style="opacity:.7;min-width:4ch;text-align:right">${i+1}</small><span style="white-space:pre-wrap;overflow-wrap:anywhere;font-family:monospace">${esc(line)}</span></div>
+          ${notes.map(a=>`<div style="padding:.6em 1em"><span class="badge">${esc(a.badge)}</span> <b>${esc(a.title)}</b> · ${esc(a.detail)}<br>↳ ${esc(a.fix)}</div>`).join('')}`;
+      }).join('');
+      pane.scrollTop = 0;
+    }
+    find('[data-only]').onclick = ()=>{ only = !only; offset = 0; draw(); };
+    find('[data-prev]').onclick = ()=>{ offset -= 300; draw(); };
+    find('[data-next]').onclick = ()=>{ offset += 300; draw(); };
+    draw();
+  }
+  const tabs = root.querySelectorAll('[data-log]');
+  tabs.forEach(tab=>tab.onclick = ()=>{
+    tabs.forEach(b=>b.classList.toggle('active',b===tab));
+    sample = samples[Number(tab.dataset.log)];
+    find('[data-custom]').hidden = !!sample;
+    if (!sample) area.focus();
+    parse();
+  });
+  area.oninput = find('select').onchange = parse;
+  tabs[0].click();
+}
+
+function toolbox(root) {
+  const find = s => root.querySelector(s);
+  const tools = D.POSTPROC_TOOLS;
+  root.innerHTML = `<div class="stack">
+    <section class="card stack">
+      <h2>后处理命令</h2>
+      <div class="grid"><label>工具与目标<select data-tool>${tools.map((t,i)=>`<option value="${i}">${esc(t.tool)} → ${esc(t.targetApp)}</option>`).join('')}</select></label>
+        <label>作业名（不含扩展名）<input data-base value="water" spellcheck="false"></label></div>
+      <div class="stack" data-command></div>
+    </section>
+    <div class="grid">
+      <section class="card stack">
+        <h2>排障急救卡</h2>
+        <input type="search" data-error aria-label="搜索报错" placeholder="搜索报错、症状或关键词，如 L103">
+        <div class="stack" data-cards></div>
+      </section>
+      <section class="card stack">
+        <h2>ORCA 7.0 手册 · ${D.MANUAL_INDEX.length} 章</h2>
+        <div class="grid">
+          <label>搜索章节<input data-chapter type="search" placeholder="如 GOAT"></label>
+          <label>页码 / 1834<input data-page type="number" min="1" max="1834" value="${D.MANUAL_INDEX[0].page}"></label>
+        </div>
+        <div class="stack" data-index style="max-height:19rem;overflow:auto"></div>
+        <div data-lookup></div>
+      </section>
+    </div></div>`;
+  const steps = items=>`<ol>${items.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
+  function generate() {
+    const t = tools[find('[data-tool]').value], base = find('[data-base]').value;
+    const fill = s => s.replaceAll('{base}',base);
+    find('[data-command]').innerHTML = /^[a-z0-9_][a-z0-9_-]*$/i.test(base)
+      ? `<b>${esc(t.purpose)}</b>${fill(t.commandTemplate).split('\n').map((line,i)=>code(line,'PowerShell · '+fill(t.outputFiles[i] || base))).join('')}
+        <div>输出文件　${t.outputFiles.map(f=>`<span class="badge">${esc(fill(f))}</span>`).join(' ')}</div>${steps(t.interactiveSteps)}`
+      : '<span class="error">请输入英文字母、数字、下划线或连字符，开头不能为连字符。</span>';
+  }
+  const matches = (text,input) => text.toLowerCase().includes(input.value.trim().toLowerCase());
+  function search() {
+    const cards = D.TROUBLESHOOT_CARDS.filter(t=>matches(JSON.stringify(t),find('[data-error]')));
+    find('[data-cards]').innerHTML = cards.map(t=>`<details ${cards.length===1?'open':''}>
+      <summary><span class="badge">${esc(t.software.toUpperCase())}</span> ${esc(t.symptom)} · ${esc(t.errorCode)}</summary>
+      <p>${esc(t.rootCause)}</p>${steps(t.fixSteps)}${code(t.fixedSnippet,'修复示例')}</details>`).join('') || '无匹配报错，请更换关键词。';
+  }
+  const page = find('[data-page]');
+  function lookup() {
+    const n = page.valueAsNumber;
+    root.querySelectorAll('[data-pick]').forEach(b=>b.classList.toggle('active',Number(b.dataset.pick)===n));
+    find('[data-lookup]').innerHTML = Number.isInteger(n) && n>=1 && n<=1834
+      ? code(E.buildManualLookupCommand(n),`PyMuPDF · 第 ${n} 页`)
+      : '<span class="error">请输入 1 到 1834 之间的整数。</span>';
+  }
+  function chapters() {
+    find('[data-index]').innerHTML = D.MANUAL_INDEX.filter(c=>matches(c.title+' '+c.page,find('[data-chapter]')))
+      .map(c=>`<button style="text-align:left" data-pick="${c.page}">P. ${c.page}　${esc(c.title)}</button>`).join('') || '无匹配章节';
+    root.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{ page.value = b.dataset.pick; lookup(); });
+    lookup();
+  }
+  find('[data-base]').oninput = find('[data-tool]').onchange = generate;
+  find('[data-error]').oninput = search;
+  find('[data-chapter]').oninput = chapters;
+  page.oninput = lookup;
+  generate();
+  search();
+  chapters();
+}
+
+
+const pages={overview,builder,compare,arena,logs,toolbox}
+const titles=['全景与决策','输入与体检','同题对照','实战闯关','日志判读','后处理与排障']
+$('nav').innerHTML=Object.keys(pages).map((id,i)=>`<button data-go="${id}">${icon(i)}${titles[i]}</button>`).join('')
+function openPage(id){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id))
+  for(const page of $('main').children)page.hidden=page.id!==id
+  if(!$('#'+id)){
+    const page=document.createElement('div')
+    page.id=id;page.className='stack'
+    $('main').append(page)
+    if(id!=='overview'){
+      const title=document.createElement('h1')
+      title.textContent=titles[Object.keys(pages).indexOf(id)]
+      page.append(title)
+    }
+    const content=document.createElement('div')
+    content.className='stack'
+    page.append(content)
+    pages[id](content)
+  }
+  window.scrollTo(0,0)
+}
+document.addEventListener('click',e=>{
+  const button=e.target.closest('button')
+  if(button?.dataset.go)openPage(button.dataset.go)
+  if(button?.hasAttribute('data-copy'))copy(button.closest('.source').querySelector('code').textContent)
+})
+openPage('overview')
+})()
+</script>
+</body></html>
